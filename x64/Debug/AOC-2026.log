@@ -1,14 +1,1 @@
-﻿  AOC-2026.cpp
-C:\AOC\AOC-2026\Days\Day1.h(11,2): warning C4002: too many arguments for function-like macro invocation 'assert'
-  (compiling source file 'AOC-2026.cpp')
-  
-C:\AOC\AOC-2026\Days\Day1.h(75,2): warning C4002: too many arguments for function-like macro invocation 'assert'
-  (compiling source file 'AOC-2026.cpp')
-  
-C:\AOC\AOC-2026\Days\Day2.h(9,2): warning C4002: too many arguments for function-like macro invocation 'assert'
-  (compiling source file 'AOC-2026.cpp')
-  
-C:\AOC\AOC-2026\Days\Day2.h(19,2): warning C4002: too many arguments for function-like macro invocation 'assert'
-  (compiling source file 'AOC-2026.cpp')
-  
-  AOC-2026.vcxproj -> C:\AOC\x64\Debug\AOC-2026.exe
+﻿
