@@ -126,6 +126,7 @@
     <ClCompile Include="AOC-2026.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Days\Common.h" />
     <ClInclude Include="Days\Day1.h" />
     <ClInclude Include="Days\Day2.h" />
     <ClInclude Include="Days\Day3.h" />

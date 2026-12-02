@@ -29,5 +29,8 @@
     <ClInclude Include="Days\Day3.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Days\Common.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

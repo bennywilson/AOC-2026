@@ -1,25 +1,14 @@
 // AOC-2026.cpp : This file contains the 'main' function. Program execution begins and ends there.
 //
 
-#include <algorithm>
-#include <fstream>
-#include <map>
-#include <unordered_map>
-#include <iostream>
-#include <string>
-#include <vector>
-
-using namespace std;
+#include "Common.h"
 
 void DayOne_2()
 {
 	std::map<int, int> h;
 
 	ifstream file("./Days/day1.txt");
-	if (!file.is_open()) {
-		cout << "File not found" << endl;
-		return;
-	}
+	assert(file.is_open(), "File not found");
 
 	int num;
 	while (file >> num)
@@ -83,10 +72,7 @@ void DayOne_1()
 	std::unordered_map<int, int> h;
 
 	ifstream file("./Days/day1.txt");
-	if (!file.is_open()) {
-		cout << "File not found" << endl;
-		return;
-	}
+	assert(file.is_open(), "File not found");
 	
 	int top_1[2] = { -1, 0 };
 	int top_2[2] = { -1, 0 };
