@@ -15,7 +15,7 @@ void DayOne_2()
 {
 	std::map<int, int> h;
 
-	ifstream file("./data/day1-1.txt");
+	ifstream file("./Day1/day1-1.txt");
 	if (!file.is_open()) {
 		return;
 	}
@@ -80,7 +80,7 @@ void DayOne_1()
 {
 	std::unordered_map<int, int> h;
 
-	ifstream file("./data/day1-1.txt");
+	ifstream file("./Day1/day1-1.txt");
 	if (!file.is_open()) {
 		return;
 	}
