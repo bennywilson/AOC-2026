@@ -30,3 +30,12 @@
 *.exe
 *.out
 *.app
+
+*.pdb
+*.idb
+*.tlog
+*.ilk
+*AOC-2026.log
+
+/x64
+x64/Debug/AOC-2026.log
