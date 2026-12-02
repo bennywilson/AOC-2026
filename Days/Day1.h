@@ -15,8 +15,9 @@ void DayOne_2()
 {
 	std::map<int, int> h;
 
-	ifstream file("./Day1/day1-1.txt");
+	ifstream file("./Days/day1.txt");
 	if (!file.is_open()) {
+		cout << "File not found" << endl;
 		return;
 	}
 
@@ -73,6 +74,7 @@ void DayOne_2()
 	cout << "Top 2 = " << top_2[0] << " " << top_2[1] << endl;
 	cout << "Top 3 = " << top_3[0] << " " << top_3[1] << endl;
 	cout << "Combined = " << top_1[0] * top_2[0] * top_3[0] << endl;
+	cout << "==================================" << endl << endl;
 }
 
 
@@ -80,8 +82,9 @@ void DayOne_1()
 {
 	std::unordered_map<int, int> h;
 
-	ifstream file("./Day1/day1-1.txt");
+	ifstream file("./Days/day1.txt");
 	if (!file.is_open()) {
+		cout << "File not found" << endl;
 		return;
 	}
 	
@@ -127,4 +130,5 @@ void DayOne_1()
 	cout << "Top 2 = " << top_2[0] << " " << top_2[1] << endl;
 	cout << "Top 3 = " << top_3[0] << " " << top_3[1] << endl;
 	cout << "Combined = " << top_1[0] * top_2[0] * top_3[0] << endl;
+	cout << "==================================" << endl << endl;
 }
