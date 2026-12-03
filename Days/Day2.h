@@ -53,6 +53,7 @@ void DayTwo_2()
 			waypoints_left.erase(cur_waypoint);
 			continue;
 		}
+
 		// Find next best
 		int checked = 0;
 		int start = roygbv[cur_waypoint];
@@ -70,7 +71,8 @@ void DayTwo_2()
 				int next_idx = roygbv[next_waypoint];
 				int cur_idx = roygbv[cur_waypoint];
 				int delta = 0;
-				// score
+
+				// Score
 				if (next_idx < cur_idx)
 				{
 					delta = next_idx + 6 - cur_idx;
@@ -79,6 +81,7 @@ void DayTwo_2()
 				{
 					delta = next_idx - cur_idx;
 				}
+
 				AOC_LOG("From " << cur_waypoint << " to " << next_waypoint << " is " << delta << ".  Total = " << travelled);
 				travelled += delta;
 				cur_waypoint = next_waypoint;

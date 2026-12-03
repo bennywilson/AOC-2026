@@ -1,6 +1,3 @@
-// AOC-2026.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-
 #include "Common.h"
 
 /**
@@ -23,13 +20,8 @@ void DayOne_2()
 	int top_2[2] = { -1, INT_MAX };
 	int top_3[2] = { -1, INT_MAX };
 
-	for (const auto& pair : h) {
-		if (pair.first == 45)
-		{
-			static int breakhere = 0;
-			breakhere++;
-		}
-
+	for (const auto& pair : h)
+	{
 		if (top_1[0] == -1)
 		{
 			top_1[0] = pair.first;
