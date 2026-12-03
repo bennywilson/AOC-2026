@@ -48,3 +48,4 @@ x64/Debug/AOC-2026.log
 *.recipe
 *.suo
 *.FileListAbsolute.txt
+*.json.command

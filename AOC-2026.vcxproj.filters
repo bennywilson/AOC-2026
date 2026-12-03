@@ -13,6 +13,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Header Files\inputs">
+      <UniqueIdentifier>{4a2c970e-be60-42d2-bd62-5dccfaa43db8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AOC-2026.cpp">
@@ -32,5 +35,13 @@
     <ClInclude Include="Days\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Days\day1.txt">
+      <Filter>Header Files\inputs</Filter>
+    </Text>
+    <Text Include="Days\day2.txt">
+      <Filter>Header Files\inputs</Filter>
+    </Text>
   </ItemGroup>
 </Project>

@@ -16,14 +16,14 @@ using namespace std;
 
 int main()
 {
-	DayOne_1();
-	DayOne_2();
+	//DayOne_1();
+	//DayOne_2();
 
-	DayTwo_1();
+	//DayTwo_1();
 	DayTwo_2();
 
-	DayThree_1();
-	DayThree_2();
+	//DayThree_1();
+	//DayThree_2();
 
 	static char a = getchar();
 
