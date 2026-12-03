@@ -8,7 +8,7 @@ void DayOne_2()
 	std::map<int, int> h;
 
 	ifstream file("./Days/day1.txt");
-	assert(file.is_open(), "File not found");
+	assert(file.is_open() && "File not found");
 
 	int num;
 	while (file >> num)
@@ -72,7 +72,7 @@ void DayOne_1()
 	std::unordered_map<int, int> h;
 
 	ifstream file("./Days/day1.txt");
-	assert(file.is_open(), "File not found");
+	assert(file.is_open() && "File not found");
 	
 	int top_1[2] = { -1, 0 };
 	int top_2[2] = { -1, 0 };

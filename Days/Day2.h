@@ -6,7 +6,7 @@
 void DayTwo_2()
 {
 	ifstream file("./Days/day2.txt");
-	assert(file.is_open(), "File not found");
+	assert(file.is_open() && "File not found");
 
 	cout << "Day 2-2 stub" << endl;
 	cout << "==================================" << endl << endl;
@@ -16,7 +16,7 @@ void DayTwo_2()
 void DayTwo_1()
 {
 	ifstream file("./Days/day2.txt");
-	assert(file.is_open(), "File not found");
+	assert(file.is_open() && "File not found");
 
 	cout << "Day 2-1 stub" << endl;
 	cout << "==================================" << endl << endl;
