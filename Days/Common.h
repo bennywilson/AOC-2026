@@ -11,3 +11,11 @@
 #include <cassert>
 
 using namespace std;
+
+//#define AOC_DEBUG
+
+#ifdef AOC_DEBUG
+	#define AOC_LOG(x) { std::cout << x << '\n'; }
+#else
+	#define AOC_LOG(x) {}
+#endif

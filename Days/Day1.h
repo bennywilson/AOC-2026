@@ -3,6 +3,9 @@
 
 #include "Common.h"
 
+/**
+ *	Output = 49776384
+ */
 void DayOne_2()
 {
 	std::map<int, int> h;
@@ -59,14 +62,15 @@ void DayOne_2()
 		}
 	}
 
-	cout << "Top 1 = " << top_1[0] << " " << top_1[1] << endl;
-	cout << "Top 2 = " << top_2[0] << " " << top_2[1] << endl;
-	cout << "Top 3 = " << top_3[0] << " " << top_3[1] << endl;
-	cout << "Combined = " << top_1[0] * top_2[0] * top_3[0] << endl;
-	cout << "==================================" << endl << endl;
+	AOC_LOG("Top 1 = " << top_1[0] << " " << top_1[1]);
+	AOC_LOG("Top 2 = " << top_2[0] << " " << top_2[1]);
+	AOC_LOG("Top 3 = " << top_3[0] << " " << top_3[1]);
+	cout << "Combined = " << top_1[0] * top_2[0] * top_3[0] << "\n\n";
 }
 
-
+/**
+ *	Output = 65837772
+ */
 void DayOne_1()
 {
 	std::unordered_map<int, int> h;
@@ -112,9 +116,8 @@ void DayOne_1()
 		}
 	}
 
-	cout << "Top 1 = " << top_1[0] << " " << top_1[1] << endl;
-	cout << "Top 2 = " << top_2[0] << " " << top_2[1] << endl;
-	cout << "Top 3 = " << top_3[0] << " " << top_3[1] << endl;
-	cout << "Combined = " << top_1[0] * top_2[0] * top_3[0] << endl;
-	cout << "==================================" << endl << endl;
+	AOC_LOG("Top 1 = " << top_1[0] << " " << top_1[1]);
+	AOC_LOG("Top 2 = " << top_2[0] << " " << top_2[1]);
+	AOC_LOG("Top 3 = " << top_3[0] << " " << top_3[1]);
+	cout << "Combined = " << top_1[0] * top_2[0] * top_3[0] << "\n\n";
 }

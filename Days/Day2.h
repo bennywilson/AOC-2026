@@ -1,9 +1,5 @@
 #include "Common.h"
 
-
-//rrbbyy
-//664646
-
 std::unordered_map<char, int> roygbv =
 {
 	{'r', 0},
@@ -24,6 +20,10 @@ std::unordered_map<char, int> roygbv_rev =
 	{5, 'v'},
 
 };
+
+/**
+ *	Output = 6067
+ */
 void DayTwo_2()
 {
 	ifstream file("./Days/day2.txt");
@@ -39,7 +39,7 @@ void DayTwo_2()
 
 	for (const auto& pair : waypoints_left)
 	{
-		cout << pair.first << " : " << pair.second << endl;
+		AOC_LOG(pair.first << " : " << pair.second);
 	}
 
 	int travelled = 0;
@@ -48,7 +48,7 @@ void DayTwo_2()
 	{
 		if (waypoints_left.find(cur_waypoint) != waypoints_left.end())
 		{
-			cout << "Found " << cur_waypoint << " with " << waypoints_left[cur_waypoint] << " entries" << ".  Adding " << waypoints_left[cur_waypoint] * 6 << endl;
+			AOC_LOG("Found " << cur_waypoint << " with " << waypoints_left[cur_waypoint] << " entries" << ".Adding " << waypoints_left[cur_waypoint] * 6);
 			travelled += waypoints_left[cur_waypoint] * 6;
 			waypoints_left.erase(cur_waypoint);
 			continue;
@@ -79,7 +79,7 @@ void DayTwo_2()
 				{
 					delta = next_idx - cur_idx;
 				}
-				cout << "From " << cur_waypoint << " to " << next_waypoint << " is " << delta << ".  Total = " << travelled << endl;
+				AOC_LOG("From " << cur_waypoint << " to " << next_waypoint << " is " << delta << ".  Total = " << travelled);
 				travelled += delta;
 				cur_waypoint = next_waypoint;
 				waypoints_left[next_waypoint]--;
@@ -95,10 +95,12 @@ void DayTwo_2()
 		}
 	}
 
-	cout << "Travelled = " << travelled << endl;
+	cout << "Travelled = " << travelled << "\n\n";
 }
 
-
+/**
+ *	Output = 3660
+ */
 void DayTwo_1()
 {
 	ifstream file("./Days/day2.txt");
@@ -131,10 +133,9 @@ void DayTwo_1()
 		
 		travelled += delta;
 
-		// cout << "From " << cur_waypoint << " to " << next_waypoint << " is " << delta << ".  Total = " << travelled << endl;
+		AOC_LOG("From " << cur_waypoint << " to " << next_waypoint << " is " << delta << ".  Total = " << travelled);
 		cur_waypoint = next_waypoint;
 	}
 
-	cout << "Travelled distance = " << travelled << endl;
-	cout << "==================================" << endl << endl;
+	cout << "Travelled distance = " << travelled << "\n\n";
 }

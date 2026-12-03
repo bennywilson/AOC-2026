@@ -44,4 +44,7 @@
       <Filter>Header Files\inputs</Filter>
     </Text>
   </ItemGroup>
+  <ItemGroup>
+    <None Include=".gitignore" />
+  </ItemGroup>
 </Project>
