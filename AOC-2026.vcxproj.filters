@@ -16,6 +16,9 @@
     <Filter Include="Header Files\inputs">
       <UniqueIdentifier>{4a2c970e-be60-42d2-bd62-5dccfaa43db8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Days">
+      <UniqueIdentifier>{13e6f125-dc8e-40d7-a17d-dec4fc84cf7b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -23,17 +26,20 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Days\Day1.h">
+    <ClInclude Include="Days\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Days\Day2.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Days</Filter>
     </ClInclude>
     <ClInclude Include="Days\Day3.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Days</Filter>
     </ClInclude>
-    <ClInclude Include="Days\Common.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Days\Day1.h">
+      <Filter>Header Files\Days</Filter>
+    </ClInclude>
+    <ClInclude Include="Days\Day4.h">
+      <Filter>Header Files\Days</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -47,6 +53,12 @@
       <Filter>Header Files\inputs</Filter>
     </Text>
     <Text Include="Days\day3_sample.txt">
+      <Filter>Header Files\inputs</Filter>
+    </Text>
+    <Text Include="Days\day4.txt">
+      <Filter>Header Files\inputs</Filter>
+    </Text>
+    <Text Include="Days\day4_sample.txt">
       <Filter>Header Files\inputs</Filter>
     </Text>
   </ItemGroup>

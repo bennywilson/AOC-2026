@@ -13,6 +13,7 @@
 #include <vector>
 #include <cassert>
 #include <array>
+#include <sstream>
 
 using namespace std;
 
@@ -23,6 +24,70 @@ using namespace std;
 #else
 	#define AOC_LOG(x) {}
 #endif
+
+
+void load_inputs_flat(const std::string& input_file, bool load_sample, std::string& output)
+{
+	std::string file_name;
+	if (load_sample)
+	{
+		file_name = "./Days/" + input_file + "_sample.txt";
+	}
+	else
+	{
+		file_name = "./Days/" + input_file + ".txt";
+	}
+
+	ifstream file(file_name);
+	if (!file)
+	{
+		throw "File not found";
+	}
+
+	std::ostringstream ss;
+	ss << file.rdbuf();
+	output = ss.str();
+
+	cout << file_name << " loaded\n";
+}
+
+void load_inputs_2d(const std::string& input_file, bool load_sample, std::string& output, int& width, int& height, int& length)
+{
+	std::string file_name;
+	if (load_sample)
+	{
+		file_name = "./Days/" + input_file + "_sample.txt";
+	}
+	else
+	{
+		file_name = "./Days/" + input_file + ".txt";
+	}
+
+	ifstream file(file_name);
+	if (!file)
+	{
+		throw "File not found";
+	}
+
+	output.clear();
+	width = 0;
+	height = 0;
+	
+	string line;
+	while (std::getline(file, line))
+	{
+		if (line.size() == 0)
+		{
+			break;
+		}
+		output += line;
+		width = (int)line.size();
+		height++;
+	}
+
+	length = width * height;
+	cout << file_name << " loaded\n";
+}
 
 constexpr double PI = 3.141592653589793238462643383;
 constexpr double TWO_PI = PI * 2.0;

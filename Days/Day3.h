@@ -51,61 +51,13 @@ struct TreePair
 
 };
 
-void load_board(bool load_sample = false)
-{
-	std::string file_name;
-	if (load_sample)
-	{
-		file_name = "./Days/day3_sample.txt";
-	}
-	else
-	{
-		file_name = "./Days/day3.txt";
-	}
-
-	ifstream file(file_name);
-	assert(file.is_open() && "File not found");
-
-	string line;
-	while (std::getline(file, line))
-	{
-		if (line.size() == 0)
-		{
-			break;
-		}
-		g_board += line;
-		g_board_width = (int)line.size();
-
-		g_board_height++;
-	}
-
-	g_board_length = g_board_width * g_board_height;
-#ifdef AOC_DEBUG
-	string the_output;
-	for (int y = 0; y < g_board_height; y++)
-	{
-		for (int x = 0; x < g_board_width; x++)
-		{
-			the_output += board_val(x, y);
-		}
-		the_output += '\n';
-	}
-
-	AOC_LOG("Board width = " << g_board_width);
-	AOC_LOG("Board height = " << g_board_height);
-	AOC_LOG("Board len = " << g_board_length);
-	AOC_LOG("\n");
-	AOC_LOG(the_output);
-#endif
-
-}
 
 /**
  *	Output = 1622
  */
 void day_3_2()
 {
-	load_board();
+	load_inputs_2d("day3", false, g_board, g_board_width, g_board_height, g_board_length);
 
 	std::vector<TreePair> tree_pairs;
 
@@ -147,7 +99,6 @@ void day_3_2()
 			AOC_LOG("Corner 3 = (" << corner_3_x << ", " << corner_3_y << ")");
 			AOC_LOG("Corner 4 = (" << corner_4_x << ", " << corner_4_y << ")");
 
-
 			num_squares++;
 		}
 
@@ -163,17 +114,16 @@ void day_3_2()
  */
 void day_3_1()
 {
-	load_board();
+	load_inputs_2d("day3", false, g_board, g_board_width, g_board_height, g_board_length);
 
-	size_t x = 0;
-	size_t y = 0;
-
+	int x = 0;
+	int y = 0;
 
 	x = 0, y = 0;
-	size_t num_squares = 0;
-	for (size_t y = 0; y < g_board_height; y++)
+	int num_squares = 0;
+	for (int y = 0; y < g_board_height; y++)
 	{
-		for (size_t x = 0; x < g_board_width; x++)
+		for (int x = 0; x < g_board_width; x++)
 		{
 			const char top_left = g_board[x + y * g_board_width];
 			if (top_left != '#')
@@ -181,8 +131,8 @@ void day_3_1()
 				continue;
 			}
 
-			size_t next_x = x + 1;
-			size_t next_y = y + 1;
+			int next_x = x + 1;
+			int next_y = y + 1;
 
 			while (next_x < g_board_width && next_y < g_board_height)
 			{
