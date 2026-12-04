@@ -1,19 +1,69 @@
 #include "Common.h"
 
 string g_board;
-int32_t g_board_width = 0;
-int32_t g_board_height = 0;
+int g_board_width = 0;
+int g_board_height = 0;
+int g_board_length = 0;
 
+char board_val(int x, int y)
+{
+	if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
+	{
+		return '0';
+	}
+	return g_board[x + y * g_board_width];
+}
+
+char board_val(int idx)
+{
+	return g_board[idx];
+}
+
+void get_board_pos(int idx, int& x, int& y)
+{
+	x = idx % g_board_width;
+	y = idx / g_board_height;
+}
 
 struct TreePair
 {
-	int32_t tree_1;
-	int32_t tree_2;
+	TreePair(int t1, int t2) :
+		tree_1(t1),
+		tree_2(t2)
+	{
+		get_board_pos(tree_1, tree_1_x, tree_1_y);
+		get_board_pos(tree_2, tree_2_x, tree_2_y);
+
+		delta_x = tree_1_x - tree_2_x;
+		delta_y = tree_1_y - tree_2_y;
+	}
+
+	int tree_1;
+	int tree_1_x;
+	int tree_1_y;
+
+	int tree_2;
+	int tree_2_x;
+	int tree_2_y;
+
+	int delta_x;
+	int delta_y;
+
 };
 
-void load_board()
+void load_board(bool load_sample = false)
 {
-	ifstream file("./Days/day3.txt");
+	std::string file_name;
+	if (load_sample)
+	{
+		file_name = "./Days/day3_sample.txt";
+	}
+	else
+	{
+		file_name = "./Days/day3.txt";
+	}
+
+	ifstream file(file_name);
 	assert(file.is_open() && "File not found");
 
 	string line;
@@ -24,41 +74,89 @@ void load_board()
 			break;
 		}
 		g_board += line;
-		g_board_width = (int32_t)line.size();
+		g_board_width = (int)line.size();
 
 		g_board_height++;
 	}
 
+	g_board_length = g_board_width * g_board_height;
 #ifdef AOC_DEBUG
 	string the_output;
-	for (size_t y = 0; y < g_board_height; y++)
+	for (int y = 0; y < g_board_height; y++)
 	{
-		for (size_t x = 0; x < g_board_width; x++)
+		for (int x = 0; x < g_board_width; x++)
 		{
-			the_output += g_board[x + y * g_board_width];
+			the_output += board_val(x, y);
 		}
 		the_output += '\n';
 	}
+
 	AOC_LOG("Board width = " << g_board_width);
 	AOC_LOG("Board height = " << g_board_height);
+	AOC_LOG("Board len = " << g_board_length);
 	AOC_LOG("\n");
 	AOC_LOG(the_output);
 #endif
 
 }
 
+/**
+ *	Output = 1622
+ */
 void day_3_2()
 {
-	ifstream file("./Days/day3_sample.txt");
-	//ifstream file("./Days/day3.txt");
-	if (!file.is_open())
+	load_board();
+
+	std::vector<TreePair> tree_pairs;
+
+	for (int i = 0; i < g_board_length; i++)
 	{
-		return;
+		if (board_val(i) == '#')
+		{
+			for (int j = i + 1; j < g_board_length; j++)
+			{
+				if (board_val(j) == '#')
+				{
+					TreePair new_pair(i, j);
+					tree_pairs.push_back(new_pair);
+				}
+			}
+		}
 	}
 
-	
-}
+	int num_squares = 0;
+	for (int i = 0; i < tree_pairs.size(); i++)
+	{
+		TreePair pair_1 = tree_pairs[i];
+		int delta_x = pair_1.delta_x;
+		int delta_y = pair_1.delta_y;
 
+		const int corner_3_x = pair_1.tree_2_x - delta_y;
+		const int corner_3_y = pair_1.tree_2_y + delta_x;
+		const int corner_4_x = pair_1.tree_1_x - delta_y;
+		const int corner_4_y = pair_1.tree_1_y + delta_x;
+
+		char corner_3 = board_val(corner_3_x, corner_3_y);
+		char corner_4 = board_val(corner_4_x, corner_4_y);
+
+		if (corner_3 == '#' && corner_4 == '#')
+		{
+			AOC_LOG("Tree found =====================");
+			AOC_LOG("Corner 1 = (" << pair_1.tree_1_x << ", " << pair_1.tree_1_y << ")");
+			AOC_LOG("Corner 2 = (" << pair_1.tree_2_x << ", " << pair_1.tree_2_y << ")");
+			AOC_LOG("Corner 3 = (" << corner_3_x << ", " << corner_3_y << ")");
+			AOC_LOG("Corner 4 = (" << corner_4_x << ", " << corner_4_y << ")");
+
+
+			num_squares++;
+		}
+
+	}
+
+	cout << "# of tree pairs = " << tree_pairs.size() << endl;
+	cout << "# of squares = " << num_squares / 2<< endl;
+
+}
 
 /**
  *	Output = 329
