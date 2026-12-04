@@ -49,3 +49,5 @@ x64/Debug/AOC-2026.log
 *.suo
 *.FileListAbsolute.txt
 *.json.command
+*.iobj
+*.ipdb
