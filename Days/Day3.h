@@ -5,30 +5,16 @@ int32_t g_board_width = 0;
 int32_t g_board_height = 0;
 
 
-void DayThree_2()
+struct TreePair
 {
-	ifstream file("./Days/day3_sample.txt");
-	//ifstream file("./Days/day3.txt");
-	if (!file.is_open())
-	{
-		return;
-	}
+	int32_t tree_1;
+	int32_t tree_2;
+};
 
-	
-}
-
-
-/**
- *	Output = 329
- */
-void DayThree_1()
+void load_board()
 {
-//	ifstream file("./Days/day3_sample.txt");
 	ifstream file("./Days/day3.txt");
-	if (!file.is_open())
-	{
-		return;
-	}
+	assert(file.is_open() && "File not found");
 
 	string line;
 	while (std::getline(file, line))
@@ -42,9 +28,6 @@ void DayThree_1()
 
 		g_board_height++;
 	}
-
-	size_t x = 0;
-	size_t y = 0;
 
 #ifdef AOC_DEBUG
 	string the_output;
@@ -61,6 +44,32 @@ void DayThree_1()
 	AOC_LOG("\n");
 	AOC_LOG(the_output);
 #endif
+
+}
+
+void day_3_2()
+{
+	ifstream file("./Days/day3_sample.txt");
+	//ifstream file("./Days/day3.txt");
+	if (!file.is_open())
+	{
+		return;
+	}
+
+	
+}
+
+
+/**
+ *	Output = 329
+ */
+void day_3_1()
+{
+	load_board();
+
+	size_t x = 0;
+	size_t y = 0;
+
 
 	x = 0, y = 0;
 	size_t num_squares = 0;

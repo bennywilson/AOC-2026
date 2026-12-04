@@ -3,7 +3,7 @@
 /**
  *	Output = 49776384
  */
-void DayOne_2()
+void day_1_2()
 {
 	std::map<int, int> h;
 
@@ -63,7 +63,7 @@ void DayOne_2()
 /**
  *	Output = 65837772
  */
-void DayOne_1()
+void day_1_1()
 {
 	std::unordered_map<int, int> h;
 

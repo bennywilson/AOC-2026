@@ -14,16 +14,18 @@
 
 using namespace std;
 
+//#define AOC_DEBUG
+
 int main()
 {
-	//DayOne_1();
-	//DayOne_2();
+	day_1_1();
+	day_1_2();
 
-	//DayTwo_1();
-	//DayTwo_2();
+	day_2_1();
+	day_2_2();
 
-	DayThree_1();
-	//DayThree_2();
+	day_3_1();
+	day_3_2();
 
 	static char a = getchar();
 

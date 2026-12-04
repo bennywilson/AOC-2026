@@ -24,7 +24,7 @@ std::unordered_map<char, int> roygbv_rev =
 /**
  *	Output = 6067
  */
-void DayTwo_2()
+void day_2_2()
 {
 	ifstream file("./Days/day2.txt");
 	assert(file.is_open() && "File not found");
@@ -104,7 +104,7 @@ void DayTwo_2()
 /**
  *	Output = 3660
  */
-void DayTwo_1()
+void day_2_1()
 {
 	ifstream file("./Days/day2.txt");
 	assert(file.is_open() && "File not found");
