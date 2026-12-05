@@ -81,10 +81,16 @@ void day_4_2()
 
 	int64_t total_score = 0;
 	
-	int seg_end = 0;
 
-	// rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r
-	for (int i = 1; i < line.size() / 2; i++)
+	// Skip wild cards to find the first identifiable piece of the segment
+	int i = 0;
+	while (i < line.size() && line[i] == '?')
+	{
+		i++;
+	}
+	i++;
+	
+	for (; i < line.size(); i++)
 	{
 		const string src_seg = line.substr(0, i);
 		const int src_seg_len = (int)src_seg.length();
@@ -94,7 +100,7 @@ void day_4_2()
 		for (int k = i + src_seg_len; k < line.size(); k += src_seg_len)
 		{
 			string next_seg = line.substr(k, src_seg_len);
-			//AOC_LOG("			Next seg = " << next_seg);
+			//AOC_LOG("Next seg = " << next_seg);
 			if (!compare_seg(src_seg, next_seg))
 			{
 				matches = false;
@@ -110,12 +116,13 @@ void day_4_2()
 		if (matches)
 		{
 			AOC_LOG("MATCH FOUND!" << src_seg << " len = " << src_seg.length());
+			total_score = src_seg.length();
 			break;
 		}
 
 	}
 
-	cout << "Total score = " << total_score;
+	cout << "Total score = " << total_score << endl;
 
 }
 
@@ -136,7 +143,7 @@ void day_4_1()
 		lines.push_back(line);
 	}
 
-	int64_t total_score = 0;
+	int total_score = 0;
 	for (int i = 0; i < lines.size(); i++)
 	{
 		AOC_LOG("Line " << i << ": " << lines[i] << "==================================");
@@ -157,7 +164,7 @@ void day_4_1()
 
 		int num_perms = 0;
 
-		int64_t line_score = INT_MAX;
+		int line_score = INT_MAX;
 		do
 		{
 			AOC_LOG("Cur Line = " << cur_line);
@@ -188,7 +195,7 @@ void day_4_1()
 				{
 					if ((int)src_seg.length() < line_score)
 					{
-						line_score = (int64_t)src_seg.length();
+						line_score = (int)src_seg.length();
 						AOC_LOG("		Match found! lowest score = " << line_score);
 
 					}
@@ -224,7 +231,7 @@ void day_4_1()
 
 		if (line_score == INT_MAX)
 		{
-			total_score += cur_line.length();
+			total_score += (int)cur_line.length();
 		}
 		else
 		{
@@ -232,5 +239,5 @@ void day_4_1()
 		}
 	}
 
-	cout << "Total score = " << total_score;
+	cout << "Total score = " << total_score << endl;
 }
