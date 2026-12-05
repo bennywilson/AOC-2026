@@ -51,7 +51,6 @@ struct TreePair
 
 };
 
-
 /**
  *	Output = 1622
  */
@@ -106,7 +105,6 @@ void day_3_2()
 
 	cout << "# of tree pairs = " << tree_pairs.size() << endl;
 	cout << "# of squares = " << num_squares / 2<< endl;
-
 }
 
 /**

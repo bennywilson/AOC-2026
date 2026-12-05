@@ -1,7 +1,5 @@
 #include "Common.h"
 
-
-
 bool is_sub_seq(const std::string& src, const std::string& sub)
 {
 	int i = 0;
@@ -53,8 +51,6 @@ std::unordered_map<char, int> colors_map =
 	{5, 'v'},
 };
 
-
-
 bool compare_seg(const string& seg_1, const string& seg_2)
 {
 	assert(seg_1.length() >= seg_2.length() && seg_1.length() != 0);
@@ -80,7 +76,6 @@ void day_4_2()
 	std::erase(line, '\n');
 
 	int64_t total_score = 0;
-	
 
 	// Skip wild cards to find the first identifiable piece of the segment
 	int i = 0;
@@ -123,7 +118,6 @@ void day_4_2()
 	}
 
 	cout << "Total score = " << total_score << endl;
-
 }
 
 /**
@@ -203,7 +197,6 @@ void day_4_1()
 				}
 			}
 			
-			
 			if (is_wildcard_done(cur_line, wild_card_indices))
 			{
 				break;
@@ -225,7 +218,7 @@ void day_4_1()
 					carry = 0;
 				}
 			}
-			
+
 			num_perms++;
 		} while (1);
 

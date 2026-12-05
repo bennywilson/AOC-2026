@@ -89,7 +89,6 @@ void day_2_2()
 				break;
 			}
 
-
 			checked++;
 		}
 		if (checked == 6)
@@ -133,7 +132,7 @@ void day_2_1()
 				delta = next_idx - cur_idx;
 			}
 		}
-		
+
 		travelled += delta;
 
 		AOC_LOG("From " << cur_waypoint << " to " << next_waypoint << " is " << delta << ".  Total = " << travelled);
