@@ -15,18 +15,6 @@ bool is_sub_seq(const std::string& src, const std::string& sub)
 	return i == sub.length();
 }
 
-/**
- *	Output =
- */
-void day_4_2()
-{
-	string input_buf;
-
-	load_inputs_flat("day4", true, input_buf);
-	//load_inputs_flat("day4", false, input_buf);
-
-}
-
 bool is_wildcard_done(const string line, const std::vector<int>& wild_card_indices)
 {
 	if (wild_card_indices.size() == 0)
@@ -64,6 +52,72 @@ std::unordered_map<char, int> colors_map =
 	{4, 'b'},
 	{5, 'v'},
 };
+
+
+
+bool compare_seg(const string& seg_1, const string& seg_2)
+{
+	assert(seg_1.length() >= seg_2.length() && seg_1.length() != 0);
+
+	for (int i = 0; i < seg_1.length() && i < seg_2.length(); i++)
+	{
+		if (seg_1[i] != seg_2[i] && seg_1[i] != '?' && seg_2[i] != '?')
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
+ *	Output = 1613
+ */
+void day_4_2()
+{
+	string line;
+	load_inputs_flat("day4", false, line);
+	std::erase(line, '\n');
+
+	int64_t total_score = 0;
+	
+	int seg_end = 0;
+
+	// rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r
+	for (int i = 1; i < line.size() / 2; i++)
+	{
+		const string src_seg = line.substr(0, i);
+		const int src_seg_len = (int)src_seg.length();
+		AOC_LOG("src_seg = " << src_seg);
+
+		bool matches = true;
+		for (int k = i + src_seg_len; k < line.size(); k += src_seg_len)
+		{
+			string next_seg = line.substr(k, src_seg_len);
+			//AOC_LOG("			Next seg = " << next_seg);
+			if (!compare_seg(src_seg, next_seg))
+			{
+				matches = false;
+				break;
+			}
+
+			if (!matches)
+			{
+				break;
+			}
+		}
+
+		if (matches)
+		{
+			AOC_LOG("MATCH FOUND!" << src_seg << " len = " << src_seg.length());
+			break;
+		}
+
+	}
+
+	cout << "Total score = " << total_score;
+
+}
 
 /**
  *	Output = 7904
@@ -113,12 +167,12 @@ void day_4_1()
 
 				//AOC_LOG("  Seg = " << src_seg);
 
-				int seg_len = (int)src_seg.length();
+				int src_seg_len = (int)src_seg.length();
 				bool matches = true;
-				for (int k = j; k < cur_line.size(); k += seg_len)
+				for (int k = j; k < cur_line.size(); k += src_seg_len)
 				{
-					string next_seg = cur_line.substr(k, seg_len);
-					//AOC_LOG("			Next seg = " << next_seg);
+					string next_seg = cur_line.substr(k, src_seg_len);
+					//AOC_LOG("			Next seg = " << src_seg_len);
 					if (next_seg != src_seg)
 					{
 						// Allow partial segments
