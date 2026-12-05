@@ -2,7 +2,6 @@
 
 int64_t press_button(const int64_t start_val, const string& button)
 {
-	errno = 0;
 	int64_t digit = (int64_t)button[1] - (int64_t)'0';
 
 	// Digit pressed
@@ -99,7 +98,7 @@ void day_5_2()
 			for (const auto& t : tokens)
 			{
 				int64_t res = press_button_clip(start_val, t);
-				//cout << t << ": " << res << endl;
+				AOC_LOG(t << ": " << res);
 				h2.insert(res);
 			}
 		}
@@ -114,7 +113,7 @@ void day_5_2()
 	int64_t sum = 0;
 	for (auto v : h)
 	{
-		//cout << "-> " << v << endl;
+		AOC_LOG("-> " << v);
 		sum += v;
 	}
 	cout << sum << endl;
@@ -161,7 +160,7 @@ void day_5_1()
 			for (const auto& t : tokens)
 			{
 				int64_t res = press_button(start_val, t);
-				//cout << t << ": " << res << endl;
+				AOC_LOG(t << ": " << res);
 				h2.insert(res);
 			}
 		}
@@ -171,7 +170,7 @@ void day_5_1()
 	int64_t sum = 0;
 	for (auto v : h)
 	{
-		cout << "-> " << v << endl;
+		AOC_LOG("-> " << v);
 		sum += v;
 	}
 	cout << sum << endl;
