@@ -6,6 +6,7 @@
 #include <string>
 #include <format>
 #include <optional>
+#include <set>
 
 /**
  *	Output =
@@ -26,11 +27,11 @@ int press_button(const int start_val, const string& button)
 
 	if (button[2] == ']' && digit >= 0 && digit <= 9)
 	{
-		int mult = 10;
+		/*int mult = 10;
 		while (mult <= start_val) {
 			mult *= 10;
-		}
-		return digit * mult + start_val;
+		}*/
+		return digit + start_val * 10;
 
 	}
 
@@ -82,13 +83,38 @@ void day_5_1()
 		tokens.push_back(token);
 	}
 
-	int start = 9;
-	for (const auto& t: tokens)
-	{
-		cout << t << ": " << press_button(9, t) << endl;
-	}
-	
+	//cout << press_button(99, "[3]");
 
-	cout << input_buf << endl;
-	cout << "Day 5 - 1" << endl;
+	/*int start = 9;
+	for (const auto& t : tokens)
+	{
+		cout << t << ": " << press_button(start, t) << endl;
+	}*/
+
+
+	set<int> h;
+	h.insert(9);
+
+	for (int i = 0; i < 2; i++)
+	{
+		set<int> h2;
+		for (auto start_val : h)
+		{
+			for (const auto& t : tokens)
+			{
+				int res = press_button(start_val, t);
+				//cout << t << ": " << res << endl;
+				h2.insert(res);
+			}
+		}
+		h = h2;
+	}
+
+	int sum = 0;
+	for (auto v : h)
+	{
+		cout << "-> " << v << endl;
+		sum += v;
+	}
+	cout << sum << endl;
 }
