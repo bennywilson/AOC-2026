@@ -67,6 +67,9 @@
     <Text Include="Days\day5.txt">
       <Filter>Header Files\inputs</Filter>
     </Text>
+    <Text Include="Days\day5_sample.txt">
+      <Filter>Header Files\inputs</Filter>
+    </Text>
   </ItemGroup>
   <ItemGroup>
     <None Include=".gitignore" />

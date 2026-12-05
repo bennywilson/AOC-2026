@@ -67,12 +67,12 @@ int press_button(const int start_val, const string& button)
 }
 
 /**
- *	Output =
+ *	Output = 24948
  */
 void day_5_1()
 {
 	string input_buf;
-	load_inputs_flat("day5", true, input_buf);
+	load_inputs_flat("day5", false, input_buf);
 
 	std::istringstream iss(input_buf);
 	std::vector<std::string> tokens;
@@ -83,18 +83,21 @@ void day_5_1()
 		tokens.push_back(token);
 	}
 
-	//cout << press_button(99, "[3]");
-
-	/*int start = 9;
-	for (const auto& t : tokens)
-	{
-		cout << t << ": " << press_button(start, t) << endl;
-	}*/
-
-
+	// Prefill set with all possible first presses
 	set<int> h;
-	h.insert(9);
+	for (auto& t : tokens)
+	{
+		if (t.length() == 3)
+		{
+			h.insert(t[1] - '0');
+		}
+		else if (t[2] == '-')
+		{
+			h.insert(t[4] - '0');
+		}
+	}
 
+	// Calculate 2 levels (button presses) of values in the set
 	for (int i = 0; i < 2; i++)
 	{
 		set<int> h2;
