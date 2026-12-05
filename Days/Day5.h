@@ -1,48 +1,26 @@
 #include "Common.h"
 
-#include <cstdlib>
-#include <cerrno>
-#include <climits>
-#include <string>
-#include <format>
-#include <optional>
-#include <set>
-
-/**
- *	Output =
- */
-void day_5_2()
-{
-	string input_buf;
-	load_inputs_flat("day5", false, input_buf);
-
-	cout << "Day 5 - 2" << endl;
-}
-
-// [9] [*9] [/2] [1->9] [oct] [bksp]
-int press_button(const int start_val, const string& button)
+int64_t press_button(const int64_t start_val, const string& button)
 {
 	errno = 0;
-	int digit = (int)button[1] - (int)'0';
+	int64_t digit = (int64_t)button[1] - (int64_t)'0';
 
+	// Digit pressed
 	if (button[2] == ']' && digit >= 0 && digit <= 9)
 	{
-		/*int mult = 10;
-		while (mult <= start_val) {
-			mult *= 10;
-		}*/
 		return digit + start_val * 10;
 
 	}
 
+	// Command pressed
 	if (button[1] == '*')
 	{
-		int op2 = button[2] - '0';
+		int64_t op2 = button[2] - '0';
 		return start_val * op2;
 	}
 	else if (button[1] == '/')
 	{
-		int op2 = button[2] - '0';
+		int64_t op2 = button[2] - '0';
 		return start_val / op2;
 	}
 	else if (button[2] == '-' && button[3] == '>')
@@ -63,8 +41,85 @@ int press_button(const int start_val, const string& button)
 	{
 		return start_val / 10;
 	}
+
+	assert(false);
+
 	return -1;
 }
+
+int64_t press_button_clip(const int64_t start_val, const string& button)
+{
+	int64_t ret_val = press_button(start_val, button);
+	if (ret_val <= 9999)
+	{
+		return ret_val;
+	}
+	return start_val;
+}
+
+/**
+ *	Output = 37933554
+ */
+void day_5_2()
+{
+	string input_buf;
+	load_inputs_flat("day5", false, input_buf);
+
+	std::istringstream iss(input_buf);
+	std::vector<std::string> tokens;
+	std::string token;
+
+	while (iss >> token)
+	{
+		tokens.push_back(token);
+	}
+
+	//cout << press_button_clip(8192, "[*2]") << endl;
+
+	// Prefill set with all possible first presses
+	set<int64_t> h;
+	for (auto& t : tokens)
+	{
+		if (t.length() == 3)
+		{
+			h.insert(t[1] - '0');
+		}
+		else if (t[2] == '-')
+		{
+			h.insert(t[4] - '0');
+		}
+	}
+
+	// Calculate levels until no more new entries are added
+	while(1)
+	{
+		set<int64_t> h2;
+		for (auto start_val : h)
+		{
+			for (const auto& t : tokens)
+			{
+				int64_t res = press_button_clip(start_val, t);
+				//cout << t << ": " << res << endl;
+				h2.insert(res);
+			}
+		}
+
+		if (h.size() == h2.size())
+		{
+			break;
+		}
+		h = h2;
+	}
+
+	int64_t sum = 0;
+	for (auto v : h)
+	{
+		//cout << "-> " << v << endl;
+		sum += v;
+	}
+	cout << sum << endl;
+}
+
 
 /**
  *	Output = 24948
@@ -84,7 +139,7 @@ void day_5_1()
 	}
 
 	// Prefill set with all possible first presses
-	set<int> h;
+	set<int64_t> h;
 	for (auto& t : tokens)
 	{
 		if (t.length() == 3)
@@ -98,14 +153,14 @@ void day_5_1()
 	}
 
 	// Calculate 2 levels (button presses) of values in the set
-	for (int i = 0; i < 2; i++)
+	for (int64_t i = 0; i < 2; i++)
 	{
-		set<int> h2;
+		set<int64_t> h2;
 		for (auto start_val : h)
 		{
 			for (const auto& t : tokens)
 			{
-				int res = press_button(start_val, t);
+				int64_t res = press_button(start_val, t);
 				//cout << t << ": " << res << endl;
 				h2.insert(res);
 			}
@@ -113,7 +168,7 @@ void day_5_1()
 		h = h2;
 	}
 
-	int sum = 0;
+	int64_t sum = 0;
 	for (auto v : h)
 	{
 		cout << "-> " << v << endl;
