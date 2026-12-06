@@ -13,10 +13,12 @@
 #include <sstream>
 #include <format>
 #include <set>
+#include <vector>
+#include <istream>
 
 using namespace std;
 
-//#define AOC_DEBUG
+#define AOC_DEBUG
 
 #ifdef AOC_DEBUG
 	#define AOC_LOG(x) { std::cout << x << '\n'; }
