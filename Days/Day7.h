@@ -147,7 +147,7 @@ void day_7_1()
     cout << "Day 7 Part 1" << endl;
 
     string input_buf;
-    load_inputs_flat("day7", 1, input_buf);
+    load_inputs_flat("day7", 0, input_buf);
 
     string line;
     istringstream input_stream(input_buf);
