@@ -47,6 +47,9 @@
     <ClInclude Include="Days\Day6.h">
       <Filter>Header Files\Days</Filter>
     </ClInclude>
+    <ClInclude Include="Days\Day7.h">
+      <Filter>Header Files\Days</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="Days\day1.txt">
