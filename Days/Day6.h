@@ -2,17 +2,50 @@
 
 
 /**
- *	Output = 110,338
- *  Corners: 22, 1118, 230, 417
- * 
- *          22 ---- 1118
- *          |        |
- *          |        |
- *          |        |
- *          230 ---- 417
- * 
- * id 1 is
- */
+*  Output =42, 40
+*  Input Corners: 22, 1118, 230, 417
+*
+* Vis where each corner is noted by light_id(da/db index):
+*     22(0) ----- 1118(1)
+*      |           |
+*      |           |
+*      |           |
+*     230(2) ---- 417(3)
+*
+* When da=0,db=1, my puzzle inputs start at:
+*	light 1 is at (13,4)
+*	light 2 is at (31,33)
+*	light 3 is at (4,9)
+*	light 2026 is at (18,14)
+* 
+* Instructions say the transform locations are:
+*	light 1 is at (47, 30)
+*	light 2 is at (29, 59)
+*	light 3 is at (56, 35)
+* 
+* So solve for a,b,c,d,tx,ty for 3 linear equations:
+*	(13, 4, 1) * [a   b ] = (47, 30)
+*				 [c   d ]
+*				 [tx  ty]
+* 
+*   (31, 33, 1) * [a   b ] = (29, 59)
+*				  [c   d ]
+*				  [tx  ty]
+* 
+*	(4, 9, 1) * [a   b ] = (46,35)
+*				[c   d ]
+*				[tx  ty]
+*
+* Plug the coefficients into this equation calculator: https://matrixcalc.org/slu.html
+*	a = -1, b = 0, c = 0, d = 1, tx = 60, ty = 26
+* 
+* Now multiply light 2026 (18,14) by the solved matrix:
+*	(18, 14, 1) * [-1  0 ] = (42,40)
+*				  [0   1 ]
+*				  [60  26]
+* 
+* Final answer: (42, 40)
+*/
 void day_6_2()
 {
     cout << "Day 6 Part 2" << endl;
