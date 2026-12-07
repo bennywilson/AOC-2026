@@ -109,13 +109,80 @@ struct Command
 /**
  * 
  */
-void day_7_2()
+pair<int64_t, int64_t> scan_graph_2(map<string, Command>& graph, string& command_name)
 {
-    cout << "Day 7 Part 2" << endl;
+	Command& command = graph[command_name];
 
-  
+	if (command.command_type == CommandType::At)
+	{
+		return pair(command.position[0], command.position[1]);
+	}
+	else if (command.command_type == CommandType::From)
+	{
+		auto location = scan_graph_2(graph, command.dependencies[0]);
+		return pair(command.position[0] + location.first, command.position[1] + location.second);
+	}
+	else if (command.command_type == CommandType::Between)
+	{
+		auto dependency_1_pos = scan_graph_2(graph, command.dependencies[0]);
+		auto dependency_2_pos = scan_graph_2(graph, command.dependencies[1]);
+		int64_t x = (dependency_1_pos.first + dependency_2_pos.first) / 2;
+		int64_t y = (dependency_1_pos.second + dependency_2_pos.second) / 2;
+		return pair(x, y);
+	}
+
+	return pair(-99999999999, -99999999999);
 }
 
+
+void day_7_2()
+{
+	cout << "Day 7 Part 2" << endl;
+
+	string input_buf;
+	load_inputs_flat("day7", 0, input_buf);
+
+	string line;
+	istringstream input_stream(input_buf);
+
+	// Build commandsr
+	vector<pair<string, Command>> command_map;
+	while (getline(input_stream, line))
+	{
+		Command new_command(line);
+		pair<string, Command> p = { new_command.name, new_command };
+		command_map.push_back(p);
+	}
+
+	while (1)
+	{
+		for (auto& c : command_map)
+		{
+			auto [x, y] = scan_graph_2(command_map, c.second.name);
+			if (x > -99999999999 && y > -99999999999)
+			{
+				//cout << "Setting " << c.second.name);
+				c.second.command_type = CommandType::At;
+				c.second.position[0] = (int)x;
+				c.second.position[1] = (int)y;
+			}
+		}
+
+
+		string x_name = "X";
+		if (command_map[x_name].command_type == CommandType::At)
+		{
+			cout << "X at " << command_map[x_name].position[0] << "," << command_map[x_name].position[1] << endl;
+			static int breakhere = 0;
+			breakhere++;
+		}
+	}
+
+}
+
+/**
+ *	Output = 11864,12266
+ */
 pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
 {
 	Command& command = graph[command_name];

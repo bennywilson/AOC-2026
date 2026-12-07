@@ -543,7 +543,6 @@ FTHMW is -37,-67 from RNW
 MFJW is at 12015,13363
 WGDR is between MCQ and FPR
 QFFTF is -153,+74 from CWMTWT
-PVKRKB is between VWGP and QFFTF
 DC is -332,+108 from GNM
 PKDD is +60,+172 from P
 TGVP is between SNDR and BV
