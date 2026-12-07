@@ -148,6 +148,8 @@
     <Text Include="Days\day5_sample.txt" />
     <Text Include="Days\day6.txt" />
     <Text Include="Days\day6_sample.txt" />
+    <Text Include="Days\day7.txt" />
+    <Text Include="Days\day7_sample.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".gitignore" />

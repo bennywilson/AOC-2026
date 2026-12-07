@@ -29,9 +29,9 @@ int main()
 	//day_5_2();
 
 	//day_6_1();
-	day_6_2();
+	//day_6_2();
 
-	//day_7_1();
+	day_7_1();
 	//day_7_2();
 
 	static char a = getchar();

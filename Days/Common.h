@@ -17,6 +17,7 @@
 #include <set>
 #include <vector>
 #include <istream>
+#include <regex>
 
 using namespace std;
 
