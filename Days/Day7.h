@@ -15,6 +15,11 @@ bool is_caps(string name)
 
 struct Command
 {
+	Command()
+	{
+
+	}
+
 	Command(string& command_string)
 	{
 		// Name
@@ -37,7 +42,7 @@ struct Command
 			GetCoordinates(command_string);
 
 			from_offset += 6;
-			locations[0] = command_string.substr(from_offset);
+			dependencies[0] = command_string.substr(from_offset);
 
 			//AOC_LOG("(" << locations[0] << ")");
 		}
@@ -54,8 +59,8 @@ struct Command
 
 			size_t pos = between_expr.find(delimiter);
 			if (pos != std::string::npos) {
-				locations[0] = between_expr.substr(0, pos);
-				locations[1] = between_expr.substr(pos + delimiter.length());
+				dependencies[0] = between_expr.substr(0, pos);
+				dependencies[1] = between_expr.substr(pos + delimiter.length());
 
 				//std::cout << "(" << location_0 << ", " << location_1 << ")" << endl;
 			}
@@ -77,8 +82,8 @@ struct Command
 		}
 
 		assert(operands.size() == 2);
-		coordinates[0] = operands[0];
-		coordinates[1] = operands[1];
+		position[0] = operands[0];
+		position[1] = operands[1];
 	}
 
 	void DebugLog()
@@ -86,9 +91,9 @@ struct Command
 		cout << name << " is ";
 		switch (command_type)
 		{
-			case CommandType::At: cout << "at " << coordinates[0] << ", " << coordinates[1]; break;
-			case CommandType::From: cout << coordinates[0] << ", " << coordinates[1] << " from " << locations[0]; break;
-			case CommandType::Between: cout << "between " << locations[0] << " and " << locations[1]; break;
+			case CommandType::At: cout << "at " << position[0] << ", " << position[1]; break;
+			case CommandType::From: cout << position[0] << ", " << position[1] << " from " << dependencies[0]; break;
+			case CommandType::Between: cout << "between " << dependencies[0] << " and " << dependencies[1]; break;
 
 		}
 
@@ -97,8 +102,8 @@ struct Command
 
 	string name;
 	CommandType command_type;
-	int coordinates[2];
-	string locations[2];
+	int position[2];
+	string dependencies[2];
 };
 
 /**
@@ -109,6 +114,32 @@ void day_7_2()
     cout << "Day 7 Part 2" << endl;
 
   
+}
+
+pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
+{
+	Command& command = graph[command_name];
+
+	if (command.command_type == CommandType::At)
+	{
+		return pair(command.position[0], command.position[1]);
+	}
+	else if (command.command_type == CommandType::From)
+	{
+		auto location = scan_graph(graph, command.dependencies[0]);
+		return pair(command.position[0] + location.first, command.position[1] + location.second);
+	}
+	else if (command.command_type == CommandType::Between)
+	{
+		auto dependency_1_pos = scan_graph(graph, command.dependencies[0]);
+		auto dependency_2_pos = scan_graph(graph, command.dependencies[1]);
+		int x = (dependency_1_pos.first + dependency_2_pos.first) / 2;
+		int y = (dependency_1_pos.second + dependency_2_pos.second) / 2;
+		return pair(x, y);
+	}
+
+	assert(false);
+	return pair(-1, -1);
 }
 
 void day_7_1()
@@ -122,19 +153,20 @@ void day_7_1()
     istringstream input_stream(input_buf);
 
 	// Build commands
-	vector<Command> command_list;
+	map<string, Command> command_map;
     while (getline(input_stream, line))
     {
 		Command new_command(line);
-
-		// todo: Add validation check and reject non-shovel commands
-
-		command_list.push_back(new_command);
+		command_map[new_command.name] = new_command;
     }
 
 	cout << "\n\nCommand list =================================\n";
-	for (auto command : command_list)
+	for (auto command : command_map)
 	{
-		command.DebugLog();
+		command.second.DebugLog();
 	}
+
+	string shovel_name = "SHOVEL";
+	auto [shovel_x, shovel_y] = scan_graph(command_map, shovel_name);
+	cout << "SHOVEL IS at " << shovel_x << " " << shovel_y << endl;
 }
