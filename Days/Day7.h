@@ -209,6 +209,32 @@ pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
 	return pair(-1, -1);
 }
 
+pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
+{
+	Command& command = graph[command_name];
+
+	if (command.command_type == CommandType::At)
+	{
+		return pair(command.position[0], command.position[1]);
+	}
+	else if (command.command_type == CommandType::From)
+	{
+		auto location = scan_graph(graph, command.dependencies[0]);
+		return pair(command.position[0] + location.first, command.position[1] + location.second);
+	}
+	else if (command.command_type == CommandType::Between)
+	{
+		auto dependency_1_pos = scan_graph(graph, command.dependencies[0]);
+		auto dependency_2_pos = scan_graph(graph, command.dependencies[1]);
+		int x = (dependency_1_pos.first + dependency_2_pos.first) / 2;
+		int y = (dependency_1_pos.second + dependency_2_pos.second) / 2;
+		return pair(x, y);
+	}
+
+	assert(false);
+	return pair(-1, -1);
+}
+
 void day_7_1()
 {
     cout << "Day 7 Part 1" << endl;
