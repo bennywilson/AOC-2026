@@ -34,12 +34,12 @@ struct Command
 		if (at_offset != string::npos)
 		{
 			command_type = CommandType::At;
-			GetCoordinates(command_string);
+			GetLocation(command_string);
 		}
 		else if (from_offset != string::npos)
 		{
 			command_type = CommandType::From;
-			GetCoordinates(command_string);
+			GetDeltas(command_string);
 
 			from_offset += 6;
 			dependencies[0] = command_string.substr(from_offset);
@@ -67,7 +67,7 @@ struct Command
 		}
 	}
 
-	void GetCoordinates(string& command_string)
+	void GetLocation(string& command_string)
 	{
 		// Get Operand
 		regex num_regex(R"(-?\d+(\.\d+)?)");
@@ -86,6 +86,26 @@ struct Command
 		position[1] = operands[1];
 	}
 
+	void GetDeltas(string& command_string)
+	{
+		// Get Operand
+		regex num_regex(R"(-?\d+(\.\d+)?)");
+		sregex_iterator cur_match(command_string.begin(), command_string.end(), num_regex);
+		sregex_iterator last_match;
+
+		vector<int> operands;
+		while (cur_match != last_match)
+		{
+			operands.push_back(std::stoi(cur_match->str()));
+			cur_match++;
+		}
+
+		assert(operands.size() == 2);
+		delta[0] = operands[0];
+		delta[1] = operands[1];
+	}
+
+
 	void DebugLog()
 	{
 		cout << name << " is ";
@@ -102,42 +122,76 @@ struct Command
 
 	string name;
 	CommandType command_type;
-	int position[2];
+	int position[2] = { INT_MAX, INT_MAX };
+	int delta[2] = { INT_MAX, INT_MAX };
 	string dependencies[2];
 };
 
 /**
  * 
  */
-pair<int64_t, int64_t> scan_graph_2(map<string, Command>& graph, string& command_name)
+pair<int, int> scan_graph_2(map<string, vector<Command>>& graph, const string& command_name)
 {
-	Command& command = graph[command_name];
-
-	if (command.command_type == CommandType::At)
+	pair<int, int> ret(INT_MAX, INT_MAX);
+	if (!graph.contains(command_name))
 	{
-		return pair(command.position[0], command.position[1]);
-	}
-	else if (command.command_type == CommandType::From)
-	{
-		auto location = scan_graph_2(graph, command.dependencies[0]);
-		return pair(command.position[0] + location.first, command.position[1] + location.second);
-	}
-	else if (command.command_type == CommandType::Between)
-	{
-		auto dependency_1_pos = scan_graph_2(graph, command.dependencies[0]);
-		auto dependency_2_pos = scan_graph_2(graph, command.dependencies[1]);
-		int64_t x = (dependency_1_pos.first + dependency_2_pos.first) / 2;
-		int64_t y = (dependency_1_pos.second + dependency_2_pos.second) / 2;
-		return pair(x, y);
+		return ret;
 	}
 
-	return pair(-99999999999, -99999999999);
+	auto& commands = graph[command_name];
+
+
+	if (commands.size() > 1)
+	{
+		static int breakhere = 0;
+		breakhere++;
+	}
+	for (auto& command : commands)
+	{
+		if (command.command_type == CommandType::At)
+		{
+			ret = pair(command.position[0], command.position[1]);
+			break;
+		}
+		else if (command.command_type == CommandType::From)
+		{
+			ret = scan_graph_2(graph, command.dependencies[0]);
+			if (abs(ret.first) < INT_MAX && abs(ret.second) < INT_MAX)
+			{
+				break;
+			}
+		}
+		else if (command.command_type == CommandType::Between)
+		{
+			auto dependency_1_pos = scan_graph_2(graph, command.dependencies[0]);
+			auto dependency_2_pos = scan_graph_2(graph, command.dependencies[1]);
+			if (abs(dependency_1_pos.first) < INT_MAX && abs(dependency_1_pos.second) < INT_MAX &&
+				abs(dependency_2_pos.first) < INT_MAX && abs(dependency_2_pos.second) < INT_MAX)
+			{
+				int x = (dependency_1_pos.first + dependency_2_pos.first) / 2;
+				int y = (dependency_1_pos.second + dependency_2_pos.second) / 2;
+				ret = pair(x, y);
+				break;
+			}
+		}
+	}
+
+	if (abs(ret.first) < INT_MAX && abs(ret.second) < INT_MAX)
+	{
+		commands.resize(1);
+	}
+	return ret;
 }
 
 
+bool is_valid(pair<int, int> p)
+{
+	return abs(p.first) < INT_MAX && abs(p.second)< INT_MAX;
+}
+
 void day_7_2()
 {
-	cout << "Day 7 Part 2" << endl;
+	cout << "Day 7 Part 1" << endl;
 
 	string input_buf;
 	load_inputs_flat("day7", 0, input_buf);
@@ -145,39 +199,72 @@ void day_7_2()
 	string line;
 	istringstream input_stream(input_buf);
 
-	// Build commandsr
-	vector<pair<string, Command>> command_map;
+	// Build commands
+	map<string, vector<Command>> command_map;
 	while (getline(input_stream, line))
 	{
 		Command new_command(line);
-		pair<string, Command> p = { new_command.name, new_command };
-		command_map.push_back(p);
+		command_map[new_command.name].push_back(new_command);
 	}
 
 	while (1)
 	{
 		for (auto& c : command_map)
 		{
-			auto [x, y] = scan_graph_2(command_map, c.second.name);
-			if (x > -99999999999 && y > -99999999999)
-			{
-				//cout << "Setting " << c.second.name);
-				c.second.command_type = CommandType::At;
-				c.second.position[0] = (int)x;
-				c.second.position[1] = (int)y;
+			scan_graph_2(command_map, c.first);
+
+			for (auto& cl : c.second)
+			{				
+				if (cl.command_type == CommandType::Between)
+				{
+					pair<int, int> a = scan_graph_2(command_map, cl.dependencies[0]);
+					pair<int, int> b = scan_graph_2(command_map, cl.name);
+					pair<int, int> c = scan_graph_2(command_map, cl.dependencies[1]);
+
+					if (!is_valid(a) && is_valid(b) && is_valid(c))
+					{
+						Command new_command;
+						new_command.command_type = CommandType::At;
+						new_command.position[0] = 2 * b.first - c.first;
+						new_command.position[1] = 2 * b.second - c.second;
+
+						command_map[cl.dependencies[0]].push_back(new_command);
+					}
+					else if (is_valid(a) && is_valid(b) && !is_valid(c))
+					{
+						Command new_command;
+						new_command.command_type = CommandType::At;
+						new_command.position[0] = 2 * b.first - a.first;
+						new_command.position[1] = 2 * b.second - a.second;
+
+						command_map[cl.dependencies[0]].push_back(new_command);
+
+					}
+				}
+				else if (cl.command_type == CommandType::From)
+				{
+					pair<int, int> a = scan_graph_2(command_map, cl.dependencies[0]);
+					pair<int, int> b = scan_graph_2(command_map, cl.name);
+					if (!is_valid(a) && is_valid(b))
+					{
+						static int breakhere = 0;
+						breakhere++;
+					}
+				}
 			}
 		}
 
-
-		string x_name = "X";
-		if (command_map[x_name].command_type == CommandType::At)
+		string shovel_name = "X";
+		auto [shovel_x, shovel_y] = scan_graph_2(command_map, shovel_name);
+		if (abs(shovel_x) < INT_MAX)
 		{
-			cout << "X at " << command_map[x_name].position[0] << "," << command_map[x_name].position[1] << endl;
 			static int breakhere = 0;
 			breakhere++;
 		}
 	}
-
+	string shovel_name = "X";
+	auto [shovel_x, shovel_y] = scan_graph_2(command_map, shovel_name);
+	cout << "X IS at " << shovel_x << " " << shovel_y << endl;
 }
 
 /**
@@ -194,33 +281,7 @@ pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
 	else if (command.command_type == CommandType::From)
 	{
 		auto location = scan_graph(graph, command.dependencies[0]);
-		return pair(command.position[0] + location.first, command.position[1] + location.second);
-	}
-	else if (command.command_type == CommandType::Between)
-	{
-		auto dependency_1_pos = scan_graph(graph, command.dependencies[0]);
-		auto dependency_2_pos = scan_graph(graph, command.dependencies[1]);
-		int x = (dependency_1_pos.first + dependency_2_pos.first) / 2;
-		int y = (dependency_1_pos.second + dependency_2_pos.second) / 2;
-		return pair(x, y);
-	}
-
-	assert(false);
-	return pair(-1, -1);
-}
-
-pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
-{
-	Command& command = graph[command_name];
-
-	if (command.command_type == CommandType::At)
-	{
-		return pair(command.position[0], command.position[1]);
-	}
-	else if (command.command_type == CommandType::From)
-	{
-		auto location = scan_graph(graph, command.dependencies[0]);
-		return pair(command.position[0] + location.first, command.position[1] + location.second);
+		return pair(command.delta[0] + location.first, command.delta[1] + location.second);
 	}
 	else if (command.command_type == CommandType::Between)
 	{
