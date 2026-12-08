@@ -140,12 +140,6 @@ pair<int, int> scan_graph_2(map<string, vector<Command>>& graph, const string& c
 
 	auto& commands = graph[command_name];
 
-
-	if (commands.size() > 1)
-	{
-		static int breakhere = 0;
-		breakhere++;
-	}
 	for (auto& command : commands)
 	{
 		if (command.command_type == CommandType::At)
@@ -178,7 +172,14 @@ pair<int, int> scan_graph_2(map<string, vector<Command>>& graph, const string& c
 
 	if (abs(ret.first) < INT_MAX && abs(ret.second) < INT_MAX)
 	{
-		commands.resize(1);
+		if (commands.back().command_type != CommandType::At)
+		{
+			Command new_command;
+			new_command.command_type = CommandType::At;
+			new_command.position[0] = ret.first;
+			new_command.position[1] = ret.second;
+		}
+//		commands.resize(1);
 	}
 	return ret;
 }
@@ -237,7 +238,7 @@ void day_7_2()
 						new_command.position[0] = 2 * b.first - a.first;
 						new_command.position[1] = 2 * b.second - a.second;
 
-						command_map[cl.dependencies[0]].push_back(new_command);
+						command_map[cl.dependencies[1]].push_back(new_command);
 
 					}
 				}
@@ -247,8 +248,12 @@ void day_7_2()
 					pair<int, int> b = scan_graph_2(command_map, cl.name);
 					if (!is_valid(a) && is_valid(b))
 					{
-						static int breakhere = 0;
-						breakhere++;
+						Command new_command;
+						new_command.command_type = CommandType::At;
+						new_command.position[0] = b.first - cl.delta[0];
+						new_command.position[1] = b.second - cl.delta[1];
+						command_map[cl.dependencies[0]].push_back(new_command);
+
 					}
 				}
 			}
