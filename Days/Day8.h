@@ -10,6 +10,9 @@ void day_8_2()
 }
 
 
+/**
+ *  Output =
+ */
 void day_8_1()
 {
     cout << "Day 8 Part 1" << endl;
@@ -40,5 +43,18 @@ void day_8_1()
     cout << "Password start: " << password_start << endl;
     cout << "Password length: " << password_length << endl;
 
+    int n = 1;
+    while (seed.length() < password_start + password_length)
+    {
+        string prefix = seed.substr(n-1, n);
+        std::reverse(prefix.begin(), prefix.end());
+        seed.append(prefix);
 
+        AOC_LOG("Step " << n);
+        AOC_LOG(seed);
+        n++;
+    }
+
+    string password = seed.substr(password_start - 1, password_length);
+    cout << "Password = " << password;
 }
