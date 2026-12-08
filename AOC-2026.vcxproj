@@ -136,6 +136,7 @@
     <ClInclude Include="Days\Day5.h" />
     <ClInclude Include="Days\Day7.h" />
     <ClInclude Include="Days\Day6.h" />
+    <ClInclude Include="Days\Day8.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Days\day1.txt" />
@@ -150,6 +151,8 @@
     <Text Include="Days\day6_sample.txt" />
     <Text Include="Days\day7.txt" />
     <Text Include="Days\day7_sample.txt" />
+    <Text Include="Days\day8.txt" />
+    <Text Include="Days\day8_sample.txt" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".gitignore" />

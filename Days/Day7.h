@@ -192,7 +192,7 @@ bool is_valid(pair<int, int> p)
 
 void day_7_2()
 {
-	cout << "Day 7 Part 1" << endl;
+	cout << "Day 7 Part 2" << endl;
 
 	string input_buf;
 	load_inputs_flat("day7", 0, input_buf);
