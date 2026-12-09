@@ -23,6 +23,11 @@ using namespace std;
 
 //#define AOC_DEBUG
 
+string g_board;
+int g_board_width = 0;
+int g_board_height = 0;
+int g_board_length = 0;
+
 #ifdef AOC_DEBUG
 	#define AOC_LOG(x) { std::cout << x << '\n'; }
 #else

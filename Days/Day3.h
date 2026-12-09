@@ -1,10 +1,5 @@
 #include "Common.h"
 
-string g_board;
-int g_board_width = 0;
-int g_board_height = 0;
-int g_board_length = 0;
-
 char board_val(int x, int y)
 {
 	if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)

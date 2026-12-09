@@ -53,6 +53,9 @@
     <ClInclude Include="Days\Day8.h">
       <Filter>Header Files\Days</Filter>
     </ClInclude>
+    <ClInclude Include="Days\Day9.h">
+      <Filter>Header Files\Days</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="Days\day1.txt">
@@ -95,6 +98,9 @@
       <Filter>Header Files\inputs</Filter>
     </Text>
     <Text Include="Days\day8_sample.txt">
+      <Filter>Header Files\inputs</Filter>
+    </Text>
+    <Text Include="Days\day9.txt">
       <Filter>Header Files\inputs</Filter>
     </Text>
   </ItemGroup>
