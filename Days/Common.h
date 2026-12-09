@@ -95,7 +95,7 @@ void load_inputs_2d(const std::string& input_file, bool load_sample, std::string
 	}
 
 	length = width * height;
-	cout << file_name << " loaded\n";
+	cout << file_name << " loaded\n\n";
 }
 
 constexpr double PI = 3.141592653589793238462643383;
