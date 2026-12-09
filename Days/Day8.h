@@ -1,12 +1,50 @@
 #include "Common.h"
 
 
+char calculate_idx(string& seed, int64_t idx)
+{
+    if (idx < (int64_t)seed.length())
+    {
+        return seed[idx];
+    }
+    int64_t dist_to_prev = seed.length();
+    int64_t counter = seed.length();
+    int64_t cur_level = 1;
+    int64_t cur_level_len = 0;
+
+    int64_t init_seed_len = seed.length();
+
+    while (counter <= idx)
+    {
+        // AOC_LOG("===========");
+        // AOC_LOG("Dist to prev = " << dist_to_prev);
+        dist_to_prev += cur_level - 1;
+        counter += cur_level;
+        //  AOC_LOG("Level = " << cur_level << ", length = " << cur_level);     
+        cur_level++;
+    }
+
+    cur_level--;
+    dist_to_prev -= (cur_level - 1);
+    int64_t cur_level_start = counter - cur_level;
+    int64_t prev_start = cur_level_start - dist_to_prev;
+    int64_t rev = (prev_start)+cur_level - (idx - cur_level_start) - 1;
+
+    //AOC_LOG("pass_start = " << pass_start << ", Cur level = " << cur_level << ", cur level start = " << cur_level_start << ", Cur level len = " << cur_level << ", prev start = " << prev_start << ", back dist " << dist_to_prev << ", rev idx = " << rev);
+
+    if (rev < (int64_t)seed.length())
+    {
+        return seed[rev];
+    }
+
+    return calculate_idx(seed, rev);
+}
 void day_8_2()
 {
     cout << "Day 8 Part 2" << endl;
 
     string input_buf;
-    load_inputs_flat("day8", 1, input_buf);
+    load_inputs_flat("day8", 0, input_buf);
 
     string line;
     std::vector<string> lines;
@@ -24,32 +62,64 @@ void day_8_2()
 
     assert(lines.size() == 3);
     seed = lines[0];
-    password_start = 9;//std::stoi(lines[1]);
-    password_length = 1;//6std::stoi(lines[2]);
+    password_start = std::stoi(lines[1]);
+    password_length = std::stoi(lines[2]);
 
     cout << "Seed: " << seed << endl;
     cout << "Password start: " << password_start << endl;
     cout << "Password length: " << password_length << endl;
 
-#if 1
-  {
-        // Sample output = dceacbed
-        int64_t level = 1;
-        int64_t counter = seed.length();
-        int64_t init_seed_len = seed.length();
-        int64_t dist_to_prev = seed.length();
+    // Example: abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceac
+    // Mine:    abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceac
+  /* for (int i = 0; i < 64; i++)
+    {
+        cout << calculate_idx(seed, i);
+    }*/
 
-        while (counter <= password_start)
-        {
-            AOC_LOG("===========");
-            AOC_LOG("Dist to prev = " << dist_to_prev);
-            dist_to_prev += level - 1;
-            counter += level;
-            AOC_LOG("Level = " << level);
-            level++;
-        }
+   /* for (int i = 59; i < 59 + 8; i++)
+    {
+        // Example:     dceacbed
+        // Mine:        dceacbed
+        cout << calculate_idx(seed, i);
+    }*/
+
+    for (int i = password_start - 1; i < password_start + password_length - 1; i++)
+    {
+        // Answer:      pdtcsgcmgdtcmwpd
+        // Mine:        pdtcsgcmgdtcmwpd
+        cout << calculate_idx(seed, i);
     }
-#endif
+    cout << "\n\n";
+   /* Works 
+   for (int64_t i = 1; i < 30; i++)
+    {
+        int64_t dist_to_prev = seed.length();
+        int64_t counter = seed.length();
+        int64_t cur_level = 1;
+        int64_t cur_level_len = 0;
+        
+        int64_t init_seed_len = seed.length();
+
+
+        while (counter <= i)
+        {
+           // AOC_LOG("===========");
+           // AOC_LOG("Dist to prev = " << dist_to_prev);
+            dist_to_prev += cur_level - 1;
+            counter += cur_level;
+          //  AOC_LOG("Level = " << cur_level << ", length = " << cur_level);
+            cur_level++;
+        }
+
+        cur_level--;
+        dist_to_prev -= (cur_level - 1);
+        int64_t cur_level_start = counter - cur_level;
+        int64_t prev_start = cur_level_start - dist_to_prev;
+        int64_t rev = (prev_start) + cur_level - (i - cur_level_start) - 1;
+
+        AOC_LOG("i = " << i << ", Cur level = " << cur_level << ", cur level start = " << cur_level_start << ", Cur level len = " << cur_level << ", prev start = " << prev_start << ", back dist " << dist_to_prev << ", rev idx = " << rev);
+    }*/
+
 
     #if 0
     {
