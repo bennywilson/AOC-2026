@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <array>
 #include <algorithm>
 #include <fstream>
 #include <map>
