@@ -188,7 +188,7 @@ struct Tile
             {
                 return false;
             }
-            return has_top_link(b) && has_right_link(t);
+            return has_top_link(b) && has_bottom_link(t);
 
 
         }
@@ -284,7 +284,7 @@ void day_9_1()
                     continue;
                 }
 
-                if (x == 1 && y == 0)
+                if (x == 8 && y == 6)
                 {
                     int breakhere = 0;
                     breakhere++;
@@ -292,22 +292,51 @@ void day_9_1()
                 int num_possible = 0;
                 char shape = 0;
 
+                // F --------------------------------
+                if (tiles[idx].has_shape('F', false))
+                {
+                    tiles[idx].shape = 'F';
+                    num_changes++;
+                }
                 if (tiles[idx].has_shape('F'))
                 {
                     shape = 'F';
                     num_possible++;
                 }
 
+
+                // 7 --------------------------------
+                if (tiles[idx].has_shape('7', false))
+                {
+                    tiles[idx].shape = '7';
+                    num_changes++;
+                    continue;
+                }
                 if (tiles[idx].has_shape('7'))
                 {
                     shape = '7';
                     num_possible++;
                 }
 
+                // L --------------------------------
+                if (tiles[idx].has_shape('L', false))
+                {
+                    tiles[idx].shape = 'L';
+                    num_changes++;
+                    continue;
+                }
                 if (tiles[idx].has_shape('L'))
                 {
                     shape = 'L';
                     num_possible++;
+                }
+
+                // J --------------------------------
+                if (tiles[idx].has_shape('J', false))
+                {
+                    tiles[idx].shape = 'J';
+                    num_changes++;
+                    continue;
                 }
                 if (tiles[idx].has_shape('J'))
                 {
@@ -315,6 +344,7 @@ void day_9_1()
                     num_possible++;
                 }
 
+                // - --------------------------------
                 if (tiles[idx].has_shape('-', false))
                 {
                     tiles[idx].shape = '-';
@@ -327,12 +357,28 @@ void day_9_1()
                     num_possible++;
 
                 }
+
+                // | --------------------------------
+                if (tiles[idx].has_shape('|', false))
+                {
+                    tiles[idx].shape = '|';
+                    num_changes++;
+                    continue;
+                }
+                if (tiles[idx].has_shape('|'))
+                {
+                    shape = '|';
+                    num_possible++;
+
+                }
                 if (num_possible == 1)
                 {
                     num_changes++;
                     tiles[idx].shape = shape;
                 }
             }
+
+          //  Tile::debug_board();
         }
       //  debug_board();
       //  break;
