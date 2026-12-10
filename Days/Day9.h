@@ -10,14 +10,7 @@ void day_9_2()
     load_inputs_2d("day9", 1, g_board, g_board_width, g_board_height, g_board_length);
 }
 
-void debug_board()
-{
-    for (int i = 0; i < g_board_length; i += g_board_width)
-    {
-        cout << g_board.substr(i, g_board_width) << endl;
-    }
 
-}
 
 bool is_valid_tile(int x, int y)
 {
@@ -32,104 +25,216 @@ bool is_valid_tile(int x, int y)
 using Connection = std::pair<int, int>;
 struct Tile;
 map<char, Tile> tile_map;
+vector<Tile> tiles;
+
 
 struct Tile
 {
-    array<pair<int, int>, 2> connections;
+    char shape;
+    int x, y;
 
-    bool has_connection(int x, int y, bool skip_damaged = false)
+    static void debug_board()
     {
-        if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
+        for (int i = 0; i < g_board_length; i ++)
         {
-            return false;
-        }
-        char t2_char = g_board[x + y * g_board_width];
-
-        if (skip_damaged && t2_char == '.')
-        {
-            return false;
-        }
-
-        Tile t2 = tile_map[t2_char];
-
-        for (int i = 0; i < 2; i++)
-        {
-            int our_x_delta = connections[i].first - 1;
-            int our_y_delta = connections[i].second - 1;
-
-            for (int j = 0; j < 2; j++)
+            if (i % g_board_width == 0)
             {
-                int their_x_delta = t2.connections[j].first - 1;
-                int their_y_delta = t2.connections[j].second - 1;
-
-                if (our_x_delta * their_x_delta < 0 || our_y_delta * their_y_delta < 0)
-                {
-                    return true;
-                }
+                cout << endl;
             }
+            cout << tiles[i].shape;
         }
+
+        cout << endl;
+
+    }
+    static int get_board_idx(int _inx, int _iny)
+    {
+        if (_inx < 0 || _inx >= g_board_width || _iny < 0 || _iny >= g_board_height)
+        {
+            return -1;
+        }
+
+        return _inx + _iny * g_board_width;
+    }
+
+    static char get_shape(int x, int y)
+    {
+        int idx = get_board_idx(x, y);
+        if (idx == -1)
+        {
+            return 'X';
+        }
+
+        return tiles[idx].shape;
+    }
+
+    static bool valid_and_known(char s)
+    {
+        return s != '.' && s != 'X' && s != '#';
+    }
+    static bool matches(char src_shape, int target_shape, bool allow_damaged = true)
+    {
+        return src_shape == target_shape || (allow_damaged && src_shape == '.');
+    }
+
+    static bool has_right_link(char s, bool include_damaged = true)
+    {
+        return s == 'L' || s == '-' || s == 'F' || (include_damaged && s == '.');
+    }
+
+    static bool has_left_link(char s, bool include_damaged = true)
+    {
+        return s == 'J' || s == '-' || s == '7' || (include_damaged && s == '.');
+    }
+
+    static bool has_bottom_link(char s, bool include_damaged = true)
+    {
+        return s == '7' || s == '|' || s == 'F' || (include_damaged && s == '.');
+    }
+
+    static bool has_top_link(char s, bool include_damaged = true)
+    {
+        return s == '|' || s == 'J' || s == 'L' || (include_damaged && s == '.');
+    }
+    bool has_shape(char in_shape, bool allow_damaged = true)
+    {
+        char r = get_shape(x + 1, y);
+        char l = get_shape(x - 1, y);
+        char b = get_shape(x, y + 1);
+        char t = get_shape(x, y - 1);
+        if (in_shape == 'F')
+        {
+            if (!allow_damaged)
+            {
+                return has_left_link(r, false) && has_top_link(b, false);
+            }
+
+            if (has_bottom_link(t) || has_right_link(l))
+            {
+                return false;
+            }
+
+            return has_left_link(r) && has_top_link(b);
+        }
+        if (in_shape == '7')
+        {
+            if (!allow_damaged)
+            {
+                return(has_right_link(l, false) && has_top_link(b, false));
+            }
+
+            if (has_bottom_link(t) || has_left_link(r))
+            {
+                return false;
+            }
+
+            return has_right_link(l) && has_top_link(b);
+        }
+
+        if (in_shape == 'J')
+        {
+            if (!allow_damaged)
+            {
+                return has_right_link(l, false) && has_bottom_link(t, false);
+
+            }
+
+            if (has_top_link(b) || has_left_link(r))
+            {
+                return false;
+            }
+
+            return has_right_link(l) && has_bottom_link(t);
+        }
+
+        if (in_shape == 'L')
+        {
+            if (!allow_damaged)
+            {
+                return has_left_link(r, false) && has_bottom_link(t, false);
+            }
+
+            if (has_top_link(b) || has_right_link(l))
+            {
+                return false;
+            }
+
+            return has_left_link(r) && has_bottom_link(t);
+
+        }
+
+        if (in_shape == '-')
+        {
+            if (!allow_damaged)
+            {
+                return has_left_link(r, false) && has_right_link(l, false);
+            }
+
+            if (has_top_link(b) || has_bottom_link(t))
+            {
+                return false;
+            }
+            return has_left_link(r) && has_right_link(l);
+
+        }
+
+        if (in_shape == '|')
+        {
+            if (!allow_damaged)
+            {
+                return has_top_link(b, false) && has_bottom_link(t, false);
+            }
+            if (has_left_link(r) || has_right_link(l))
+            {
+                return false;
+            }
+            return has_top_link(b) && has_right_link(t);
+
+
+        }
+     /*   else if (in_shape == '7')
+        {
+            if (matches(t, '|') || matches(t, '7') || matches(t, 'F') ||
+                matches(r, '-') || matches(r, 'J') || matches(r, '7'))
+            {
+                return false;
+            }
+
+            return matches(l, '-') && matches(b, '|');
+        }
+        else if (in_shape == 'J')
+        {
+            if (matches(b, '|') || matches(b, 'J') || matches(b, 'L') ||
+                matches(r, '-') || matches(r, 'J') || matches(r, '7'))
+            {
+                return false;
+            }
+
+            return matches(l, '-') && matches(t, '|');
+        }
+        else if (in_shape == 'L')
+        {
+            if (matches(b, '|') || matches(b, 'J') || matches(b, 'L') ||
+                matches(l, '-') || matches(l, 'L') || matches(l, 'F'))
+            {
+                return false;
+            }
+
+            return matches(r, '-') && matches(t, '|');
+        }
+        else if (in_shape == '-')
+        {
+            if (matches(b, '|') || matches(b, 'J') || matches(b, 'L') ||
+                matches(l, '-') || matches(l, 'L') || matches(l, 'F'))
+            {
+                return false;
+            }
+
+            return matches(r, '-') && matches(t, '|');
+        }*/
         return false;
     }
-
-    bool can_connect_left()
-    {
-        return connections[0].first == 0 || connections[1].first == 0;
-    }
-
-    bool can_connect_right()
-    {
-        return connections[0].first == 2 || connections[1].first == 2;
-    }
-
-    bool can_connect_top()
-    {
-        return connections[0].second == 0 || connections[1].second == 0;
-    }
-
-    bool can_connect_bottom()
-    {
-        return connections[0].second == 2 || connections[1].second == 2;
-    }
 };
-
-int num_possible(int x, int y)
-{
-    if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
-    {
-        return 0;
-    }
-
-    char tile = g_board[x + y * g_board_width];
-    int possible = 0;
-    for (int yy = y - 1; yy <= y + 1; yy += 2)
-    {
-        if (yy < 0 || yy >= g_board_height)
-        {
-            continue;
-        }
-
-        for (int xx = x - 1; xx <= x + 1; xx += 2)
-        {
-            if (xx < 0 || xx >= g_board_width)
-            {
-                continue;
-            }
-            
-            char t2 = g_board[xx + yy * g_board_width];
-            if (tile_map[tile].has_connection(xx, yy))
-            {
-                possible++;
-            }
-        }
-    }
-
-    return possible;
-}
-
-char get_tile(int x, int y)
-{
-    return g_board[x + y * g_board_width];
-}
 
 /**
  *  Output =
@@ -140,25 +245,28 @@ void day_9_1()
 
     load_inputs_2d("day9", 1, g_board, g_board_width, g_board_height, g_board_length);
    
-    tile_map['-'] = Tile{ { Connection{0, 1}, Connection{2, 1} } };
+   /* ['-'] = Tile{{Connection{0, 1}, Connection{2, 1}}};
     tile_map['|'] = Tile{ { Connection{1, 0}, Connection{1, 2}} };
     tile_map['F'] = Tile{ { Connection{2, 1}, Connection{1, 2}} };
     tile_map['7'] = Tile{ { Connection{0, 1}, Connection{1, 2}} };
     tile_map['L'] = Tile{ { Connection{2, 1}, Connection{1, 0}} };
     tile_map['J'] = Tile{ { Connection{0, 1}, Connection{1, 0}} };
-    tile_map['#'] = Tile{ { Connection{1, 1}, Connection{1, 1}} };
-    tile_map['.'] = Tile{ { Connection{0, 0}, Connection{2, 2}} };
+    tile_map['#'] = Tile{ { Connection{1, 1}, Connection{1, 1}} };*/
+//    tile_map['.'] = Tile{ { Connection{0, 0}, Connection{2, 2}} };
 
-   for (auto t1 : tile_map)
-   {
-        for (auto t2 : tile_map)
-        {
-   //         cout << t1.first << " and " << t2.first << " = " << t1.second.has_connection(t2.second) << endl;
-        }
+    for (int i = 0; i < g_board_length; i++)
+    {
+        int x = i % g_board_width;
+        int y = i / g_board_width;
+        Tile tile;
+        tile.shape = g_board[i];
+        tile.x = x;
+        tile.y = y;
+        tiles.push_back(tile);
     }
- 
-   cout << num_possible(1, 0) << endl;
 
+
+   // Tile::debug_board(); return;
    // debug_board();
     cout << "\n\n";
     int num_changes = -1;
@@ -171,12 +279,12 @@ void day_9_1()
             {
                 const int idx = x + y * g_board_width;
                 
-                if (g_board[idx] != '.')
+                if (tiles[idx].shape != '.')
                 {
                     continue;
                 }
 
-                if (x == 0 && y == 1)
+                if (x == 1 && y == 0)
                 {
                     int breakhere = 0;
                     breakhere++;
@@ -184,92 +292,44 @@ void day_9_1()
                 int num_possible = 0;
                 char shape = 0;
 
-                if (tile_map['.'].has_connection(x - 1, y) && tile_map['.'].has_connection(x + 1, y))
+                if (tiles[idx].has_shape('F'))
                 {
-                    if (tile_map['-'].has_connection(x - 1, y, true) && tile_map['-'].has_connection(x + 1, y, true))
-                    {
-                        g_board[idx] = '-';
-                        num_changes++;
-                        break;
-                    }
-
-                    shape = '-';
-                    num_possible++;
-                }
-
-                if (tile_map['.'].has_connection(x, y - 1) && tile_map['.'].has_connection(x, y + 1))
-                {
-                    if (tile_map['|'].has_connection(x, y - 1, true) && tile_map['|'].has_connection(x, y + 1, true))
-                    {
-                        g_board[idx] = '|';
-                        num_changes++;
-                        break;
-                    }
-
-                    shape = '|';
-                    num_possible++;
-                }
-
-                if (tile_map['.'].has_connection(x + 1, y) && tile_map['.'].has_connection(x, y + 1))
-                {
-                    if (tile_map['F'].has_connection(x + 1, y, true) && tile_map['F'].has_connection(x, y + 1, true))
-                    {
-                        g_board[idx] = 'F';
-                        num_changes++;
-                        break;
-                    }
-
                     shape = 'F';
                     num_possible++;
                 }
 
-                if (tile_map['.'].has_connection(x - 1, y) && tile_map['.'].has_connection(x, y + 1))
+                if (tiles[idx].has_shape('7'))
                 {
-                    if (tile_map['7'].has_connection(x - 1, y, true) && tile_map['7'].has_connection(x, y + 1, true))
-                    {
-                        g_board[idx] = '7';
-                        num_changes++;
-                        break;
-                    }
                     shape = '7';
                     num_possible++;
                 }
 
-                if (tile_map['.'].has_connection(x, y - 1) && tile_map['.'].has_connection(x - 1, y))
+                if (tiles[idx].has_shape('L'))
                 {
-                    if (tile_map['J'].has_connection(x, y - 1, true) && tile_map['J'].has_connection(x - 1, y, true))
-                    {
-                        g_board[idx] = 'J';
-                        num_changes++;
-                        break;
-                    }
+                    shape = 'L';
+                    num_possible++;
+                }
+                if (tiles[idx].has_shape('J'))
+                {
                     shape = 'J';
                     num_possible++;
                 }
 
-                if (tile_map['.'].has_connection(x, y - 1) && tile_map['.'].has_connection(x + 1, y))
+                if (tiles[idx].has_shape('-'))
                 {
-                    if (tile_map['L'].has_connection(x, y - 1, true) && tile_map['L'].has_connection(x + 1, y, true))
-                    {
-                        g_board[idx] = 'L';
-                        num_changes++;
-                        break;;
-                    }
-                    shape = 'L';
+                    shape = '-';
                     num_possible++;
-                }
 
+                }
                 if (num_possible == 1)
                 {
                     num_changes++;
-                    g_board[idx] = shape;
+                    tiles[idx].shape = shape;
                 }
-              //  cout << "(" << x << ", " << y << "): " << possible << endl;
             }
         }
-
       //  debug_board();
       //  break;
     }
-    debug_board();
+    Tile::debug_board();
 }
