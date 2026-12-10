@@ -46,7 +46,7 @@ struct Tile
                 int their_x_delta = t2.connections[j].first - 1;
                 int their_y_delta = t2.connections[j].second - 1;
 
-                if (our_x_delta * their_x_delta < 0 || our_y_delta * their_x_delta < 0)
+                if (our_x_delta * their_x_delta < 0 || our_y_delta * their_y_delta < 0)
                 {
                     return true;
                 }
@@ -70,11 +70,11 @@ void day_9_1()
     tile_map['-'] = Tile{ { Connection{0, 1}, Connection{2, 1} } };
     tile_map['|'] = Tile{ { Connection{1, 0}, Connection{1, 2}} };
     tile_map['F'] = Tile{ { Connection{2, 1}, Connection{1, 2}} };
-    tile_map['7'] = Tile{ { Connection{0, 1}, Connection{1, 0}} };
-    tile_map['L'] = Tile{ { Connection{0, 1}, Connection{1, 0}} };
+    tile_map['7'] = Tile{ { Connection{0, 1}, Connection{1, 2}} };
+    tile_map['L'] = Tile{ { Connection{2, 1}, Connection{1, 0}} };
     tile_map['J'] = Tile{ { Connection{0, 1}, Connection{1, 0}} };
     tile_map['#'] = Tile{ { Connection{1, 1}, Connection{1, 1}} };
-
+   // cout << "- and | " << tile_map['7'].has_connection(tile_map['7']) << endl;
    for (auto t1 : tile_map)
    {
         for (auto t2 : tile_map)
@@ -82,7 +82,7 @@ void day_9_1()
             cout << t1.first << " and " << t2.first << " = " << t1.second.has_connection(t2.second) << endl;
         }
     }
- //   cout << "- and | " << tile_map['-'].has_connection(tile_map['|']) << endl;
+   // cout << "- and | " << tile_map['-'].has_connection(tile_map['|']) << endl;
  //   cout << "- and | " << tile_map['|'].has_connection(tile_map['-']) << endl;
 
    // debug_board();
