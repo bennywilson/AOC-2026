@@ -337,5 +337,32 @@ void day_9_1()
       //  debug_board();
       //  break;
     }
+
     Tile::debug_board();
+
+    // Score
+    int score = 0;
+    for (int y = 0; y < g_board_height; y++)
+    {
+        for (int x = 0; x < g_board_width; x++)
+        {
+            const int idx = x + y * g_board_width;
+            char shape = tiles[idx].shape;
+            int base_score = 0;
+            switch (shape)
+            {
+            case '|': base_score = 2; break;
+            case '-': base_score = 3; break;
+            case 'F': base_score = 5; break;
+            case '7': base_score = 7; break;
+            case 'L': base_score = 11; break;
+            case 'J': base_score = 13; break;
+
+            }
+            int pos_factor = 1 + (1 * y) + (1000 * x);
+            score += (base_score * pos_factor);
+        }
+    }
+
+    cout << "Final score = " << score << endl;
 }
