@@ -315,6 +315,12 @@ void day_9_1()
                     num_possible++;
                 }
 
+                if (tiles[idx].has_shape('-', false))
+                {
+                    tiles[idx].shape = '-';
+                    num_changes++;
+                    continue;
+                }
                 if (tiles[idx].has_shape('-'))
                 {
                     shape = '-';
