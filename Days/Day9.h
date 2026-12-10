@@ -10,23 +10,8 @@ void day_9_2()
     load_inputs_2d("day9", 1, g_board, g_board_width, g_board_height, g_board_length);
 }
 
-
-
-bool is_valid_tile(int x, int y)
-{
-    if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
-    {
-        return false;
-    }
-    int idx = x + y * g_board_width;
-    return g_board[idx] != '#';
-}
-
-using Connection = std::pair<int, int>;
 struct Tile;
-map<char, Tile> tile_map;
 vector<Tile> tiles;
-
 
 struct Tile
 {
@@ -68,10 +53,6 @@ struct Tile
         return tiles[idx].shape;
     }
 
-    static bool valid_and_known(char s)
-    {
-        return s != '.' && s != 'X' && s != '#';
-    }
     static bool matches(char src_shape, int target_shape, bool allow_damaged = true)
     {
         return src_shape == target_shape || (allow_damaged && src_shape == '.');
@@ -96,6 +77,7 @@ struct Tile
     {
         return s == '|' || s == 'J' || s == 'L' || (include_damaged && s == '.');
     }
+
     bool has_shape(char in_shape, bool allow_damaged = true)
     {
         char r = get_shape(x + 1, y);
@@ -192,67 +174,20 @@ struct Tile
 
 
         }
-     /*   else if (in_shape == '7')
-        {
-            if (matches(t, '|') || matches(t, '7') || matches(t, 'F') ||
-                matches(r, '-') || matches(r, 'J') || matches(r, '7'))
-            {
-                return false;
-            }
-
-            return matches(l, '-') && matches(b, '|');
-        }
-        else if (in_shape == 'J')
-        {
-            if (matches(b, '|') || matches(b, 'J') || matches(b, 'L') ||
-                matches(r, '-') || matches(r, 'J') || matches(r, '7'))
-            {
-                return false;
-            }
-
-            return matches(l, '-') && matches(t, '|');
-        }
-        else if (in_shape == 'L')
-        {
-            if (matches(b, '|') || matches(b, 'J') || matches(b, 'L') ||
-                matches(l, '-') || matches(l, 'L') || matches(l, 'F'))
-            {
-                return false;
-            }
-
-            return matches(r, '-') && matches(t, '|');
-        }
-        else if (in_shape == '-')
-        {
-            if (matches(b, '|') || matches(b, 'J') || matches(b, 'L') ||
-                matches(l, '-') || matches(l, 'L') || matches(l, 'F'))
-            {
-                return false;
-            }
-
-            return matches(r, '-') && matches(t, '|');
-        }*/
+     
         return false;
     }
 };
 
 /**
- *  Output =
+ *  Output = 7975420938
  */
 void day_9_1()
 {
     cout << "Day 9 Part 1\n";
 
-    load_inputs_2d("day9", 1, g_board, g_board_width, g_board_height, g_board_length);
+    load_inputs_2d("day9", 0, g_board, g_board_width, g_board_height, g_board_length);
    
-   /* ['-'] = Tile{{Connection{0, 1}, Connection{2, 1}}};
-    tile_map['|'] = Tile{ { Connection{1, 0}, Connection{1, 2}} };
-    tile_map['F'] = Tile{ { Connection{2, 1}, Connection{1, 2}} };
-    tile_map['7'] = Tile{ { Connection{0, 1}, Connection{1, 2}} };
-    tile_map['L'] = Tile{ { Connection{2, 1}, Connection{1, 0}} };
-    tile_map['J'] = Tile{ { Connection{0, 1}, Connection{1, 0}} };
-    tile_map['#'] = Tile{ { Connection{1, 1}, Connection{1, 1}} };*/
-//    tile_map['.'] = Tile{ { Connection{0, 0}, Connection{2, 2}} };
 
     for (int i = 0; i < g_board_length; i++)
     {
@@ -265,9 +200,6 @@ void day_9_1()
         tiles.push_back(tile);
     }
 
-
-   // Tile::debug_board(); return;
-   // debug_board();
     cout << "\n\n";
     int num_changes = -1;
     while (num_changes != 0)
@@ -387,14 +319,14 @@ void day_9_1()
     Tile::debug_board();
 
     // Score
-    int score = 0;
+    int64_t score = 0;
     for (int y = 0; y < g_board_height; y++)
     {
         for (int x = 0; x < g_board_width; x++)
         {
             const int idx = x + y * g_board_width;
             char shape = tiles[idx].shape;
-            int base_score = 0;
+            int64_t base_score = 0;
             switch (shape)
             {
             case '|': base_score = 2; break;
@@ -405,7 +337,7 @@ void day_9_1()
             case 'J': base_score = 13; break;
 
             }
-            int pos_factor = 1 + (1 * y) + (1000 * x);
+            int64_t pos_factor = 1 + (1 * y) + (1000 * x);
             score += (base_score * pos_factor);
         }
     }
