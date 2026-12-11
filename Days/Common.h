@@ -16,6 +16,7 @@
 #include <sstream>
 #include <format>
 #include <set>
+#include <stack>
 #include <vector>
 #include <istream>
 #include <regex>
