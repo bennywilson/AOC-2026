@@ -180,7 +180,7 @@ struct Tile
 
 enum class Dir : int { right, bottom, left, top };
 
-set<int> visited = { -1 };
+static set<int> visited = { -1 };
 
 int get_idx(int x, int y)
 {

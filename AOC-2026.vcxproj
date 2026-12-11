@@ -145,6 +145,11 @@
   <ItemGroup>
     <Text Include="Days\day1.txt" />
     <Text Include="Days\day10.txt" />
+    <Text Include="Days\day10_1.txt" />
+    <Text Include="Days\day10_2.txt" />
+    <Text Include="Days\day10_3.txt" />
+    <Text Include="Days\day10_4.txt" />
+    <Text Include="Days\day10_5.txt" />
     <Text Include="Days\day10_sample.txt" />
     <Text Include="Days\day2.txt" />
     <Text Include="Days\day3.txt" />

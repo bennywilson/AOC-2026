@@ -1,7 +1,7 @@
 #include "Common.h"
 
 
-set<int64_t> v;
+static set<int64_t> v;
 bool valid_cell(Vec2& cell)
 {
     if (!cell.valid())
@@ -22,19 +22,10 @@ bool valid_cell(Vec2& cell)
     return true;
 }
 
-/*
-###################
-#@#...#@....#@....#
-#.#.#.#.###.#.#####
-#...#.#.#.#.#.#...#
-#.#####.#.#.#.#.#.#
-#....S#...#S#...#S#
-###################
-*/
-int find_shelter(Vec2& start)
-{
-    queue<pair<Vec2, int>> q;
 
+int64_t find_shelter(Vec2& start)
+{
+    queue<pair<Vec2, int64_t>> q;
     v.insert(start.index());
     q.push({ start, 0 });
 
@@ -42,15 +33,13 @@ int find_shelter(Vec2& start)
     {
         auto [pos, dist] = q.front();
         q.pop();
-        //    res.push_back(curr);
 
         if (g_board[pos.index()] == 'S')
         {
             cout << "Found it! [" << start.x << ", " << start.y << "]" << " -> [" << pos.x << ", " << pos.y << "]. dist = " << dist << endl;
             return dist;
         }
-        // visit all the unvisited
-        // neighbours of current node
+
         for (int i = 0; i < 4; i++)
         {
             static Vec2 offsets[4] = { Vec2(1, 0), Vec2(-1, 0), Vec2(0, 1), Vec2(0, -1) };
@@ -61,39 +50,49 @@ int find_shelter(Vec2& start)
                 q.push({dest, dist + 1});
             }
         }
-
     }
 
 	return 0;
 }
 
 /**
- *  Output =
+ *  Output = 43687987200
  */
 void day_10_1()
 {
     cout << "Day10 Part 1\n";
 
-    load_inputs_2d("day10", 0, g_board, g_board_width, g_board_height, g_board_length);
+	string mazes[] = { "day10_1", "day10_2", "day10_3", "day10_4", "day10_5"};
 
+	int64_t total_score = 1;
 
-    vector<Vec2> robot_pos;
-    for (int i = 0; i < g_board_length; i++)
-    {
-        if (g_board[i] == '@')
-        {
-            int x = i % g_board_width;
-            int y = i / g_board_width;
-            Vec2 pos(x, y);
-            robot_pos.push_back(pos);
-        }
-    }
+	for (auto maze : mazes)
+	{
+		load_inputs_2d(maze, 0, g_board, g_board_width, g_board_height, g_board_length);
 
-	int score = 0;
-    for (auto pos : robot_pos)
-    {
-        score += find_shelter(pos);
-    }
+		vector<Vec2> robot_pos;
+		for (int i = 0; i < g_board_length; i++)
+		{
+			if (g_board[i] == '@')
+			{
+				int x = i % g_board_width;
+				int y = i / g_board_width;
+				Vec2 pos(x, y);
+				robot_pos.push_back(pos);
+			}
+		}
 
-	cout << "Score = " << score << endl;
+		int64_t score = 0;
+		for (auto pos : robot_pos)
+		{
+			score += find_shelter(pos);
+		}
+
+		cout << "Score = " << score << endl;
+		total_score *= score;
+
+		v.clear();
+	}
+
+	cout << "Total score = " << total_score;
 }
