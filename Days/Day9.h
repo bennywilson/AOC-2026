@@ -181,7 +181,7 @@ enum class Dir : int { right, bottom, left, top };
 
 static set<int> visited = { -1 };
 
-int get_idx(int x, int y)
+static int get_idx(int x, int y)
 {
     if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
     {
@@ -189,8 +189,6 @@ int get_idx(int x, int y)
     }
     return x + y * g_board_width;
 }
-
-
 
 //#define DO_TRACE
 
@@ -203,14 +201,14 @@ int get_idx(int x, int y)
 string tab;
 
 int num_blockers = 0;
-bool is_done()
+static bool is_done()
 {
     bool done = (int)visited.size() == g_board_length - num_blockers;
 
     return done;
 }
 
-char can_go_left(int idx)
+static char can_go_left(int idx)
 {
     if (idx == -1)
     {
@@ -220,7 +218,7 @@ char can_go_left(int idx)
     return shape == '.' || shape == 'L' || shape == 'F' || shape == '-';
 }
 
-char can_go_right(int idx)
+static char can_go_right(int idx)
 {
     if (idx == -1)
     {
@@ -230,7 +228,7 @@ char can_go_right(int idx)
     return shape == '.' || shape == '7' || shape == 'J' || shape == '-';
 }
 
-char can_go_up(int idx)
+static char can_go_up(int idx)
 {
     if (idx == -1)
     {
@@ -240,7 +238,7 @@ char can_go_up(int idx)
     return shape == '.' || shape == '7' || shape == 'F' || shape == '|';
 }
 
-char can_go_down(int idx)
+static char can_go_down(int idx)
 {
     if (idx == -1)
     {
@@ -251,7 +249,7 @@ char can_go_down(int idx)
 }
 
 
-int64_t trace_circuit(int x, int y, Dir from)
+static int64_t trace_circuit(int x, int y, Dir from)
 {
     if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
     {
@@ -566,7 +564,7 @@ int64_t trace_circuit(int x, int y, Dir from)
 /**
  *  Output = 7975420938
  */
-void day_9()
+static void day_9()
 {
     cout << "Day 9 Part 1\n";
     

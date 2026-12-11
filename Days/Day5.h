@@ -1,6 +1,6 @@
 #include "Common.h"
 
-int64_t press_button(const int64_t start_val, const string& button)
+static int64_t press_button(const int64_t start_val, const string& button)
 {
 	int64_t digit = (int64_t)button[1] - (int64_t)'0';
 
@@ -46,7 +46,7 @@ int64_t press_button(const int64_t start_val, const string& button)
 	return -1;
 }
 
-int64_t press_button_clip(const int64_t start_val, const string& button)
+static int64_t press_button_clip(const int64_t start_val, const string& button)
 {
 	int64_t ret_val = press_button(start_val, button);
 	if (ret_val <= 9999)
@@ -59,7 +59,7 @@ int64_t press_button_clip(const int64_t start_val, const string& button)
 /**
  *	Output = 37933554
  */
-void day_5_2()
+static void day_5_2()
 {
 	string input_buf;
 	load_inputs_flat("day5", false, input_buf);
@@ -123,7 +123,7 @@ void day_5_2()
 /**
  *	Output = 24948
  */
-void day_5_1()
+static void day_5_1()
 {
 	string input_buf;
 	load_inputs_flat("day5", false, input_buf);

@@ -2,7 +2,7 @@
 
 
 static set<int64_t> v;
-bool valid_cell(Vec2& cell)
+static bool valid_cell(Vec2& cell)
 {
     if (!cell.valid())
     {
@@ -22,8 +22,7 @@ bool valid_cell(Vec2& cell)
     return true;
 }
 
-
-int64_t find_shelter(Vec2& start)
+static int64_t find_shelter(Vec2& start)
 {
     queue<pair<Vec2, int64_t>> q;
     v.insert(start.index());
@@ -58,7 +57,7 @@ int64_t find_shelter(Vec2& start)
 /**
  *  Output = 43687987200
  */
-void day_10_1()
+static void day_10_1()
 {
     cout << "Day10 Part 1\n";
 

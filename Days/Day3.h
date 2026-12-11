@@ -1,6 +1,6 @@
 #include "Common.h"
 
-char board_val(int x, int y)
+static char board_val(int x, int y)
 {
 	if (x < 0 || x >= g_board_width || y < 0 || y >= g_board_height)
 	{
@@ -9,12 +9,12 @@ char board_val(int x, int y)
 	return g_board[x + y * g_board_width];
 }
 
-char board_val(int idx)
+static char board_val(int idx)
 {
 	return g_board[idx];
 }
 
-void get_board_pos(int idx, int& x, int& y)
+static void get_board_pos(int idx, int& x, int& y)
 {
 	x = idx % g_board_width;
 	y = idx / g_board_height;
@@ -49,7 +49,7 @@ struct TreePair
 /**
  *	Output = 1622
  */
-void day_3_2()
+static void day_3_2()
 {
 	load_inputs_2d("day3", false, g_board, g_board_width, g_board_height, g_board_length);
 
@@ -105,7 +105,7 @@ void day_3_2()
 /**
  *	Output = 329
  */
-void day_3_1()
+static  void day_3_1()
 {
 	load_inputs_2d("day3", false, g_board, g_board_width, g_board_height, g_board_length);
 

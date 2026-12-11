@@ -101,8 +101,6 @@ struct Vec2
 	int64_t y;
 };
 
-
-
 void load_inputs_flat(const std::string& input_file, bool load_sample, std::string& output)
 {
 	std::string file_name;
@@ -168,3 +166,9 @@ void load_inputs_2d(const std::string& input_file, bool load_sample, std::string
 
 constexpr double PI = 3.141592653589793238462643383;
 constexpr double TWO_PI = PI * 2.0;
+
+bool is_caps(string name)
+{
+	bool is_caps = all_of(name.begin(), name.end(), [](unsigned char c) {return std::isupper(c); });
+	return is_caps;
+}

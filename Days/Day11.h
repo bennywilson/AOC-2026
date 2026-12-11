@@ -28,7 +28,7 @@ struct AccCommand
 	vector<int64_t> nums;
 };
 
-string get_op(AccOp op)
+static string get_op(AccOp op)
 {
 	switch (op)
 	{
@@ -40,7 +40,7 @@ string get_op(AccOp op)
 	return "none";
 }
 
-string get_comp(AccComp comp)
+static string get_comp(AccComp comp)
 {
 	switch (comp)
 	{
@@ -55,7 +55,7 @@ string get_comp(AccComp comp)
 
 static vector<AccCommand> commands;
 
-vector<int64_t> get_nums(string& str)
+static vector<int64_t> get_nums(string& str)
 {
 	vector<int64_t> nums;
 
@@ -83,23 +83,8 @@ vector<int64_t> get_nums(string& str)
 	return nums;
 }
 
-int64_t run_acc()
+int64_t run_acc(int64_t val)
 {
-	/*
-	acc = acc + 48 if acc < 460
-acc = 1538 - acc
-acc = 2109 - acc if acc > 1055
-acc = acc + 513
-acc = acc + -8 if acc > 1554
-acc = 3937 - acc
-acc = 4773 - acc if acc > 2385
-acc = acc + 1 if acc > 2380
-acc = 4765 - acc if acc < 2382
-acc = acc + -1 if acc < 2384
-acc = 4769 - acc if acc < 2385
-acc = acc + -359
-*/
-	int64_t val = 2026;
 	for (auto command : commands)
 	{
 		if (command.comp == AccComp::none)
@@ -161,16 +146,15 @@ acc = acc + -359
 		}
 	}
 
-	cout << "val = " << val << endl;
 	return val; 
 }
 
 /**
- *  Output =
+ *  Output = 136497791
  */
-void day_11_1()
+static void day_11_1()
 {
-    cout << "Day11 Part 1\n";
+	cout << "Day11 Part 1\n";
 
 	string input_buf;
 	load_inputs_flat("day11", 0, input_buf);
@@ -216,5 +200,16 @@ void day_11_1()
 		cout << endl;
 	}
 
-	run_acc();
+	cout << "run_acc() on 2026 returns " << run_acc(2026) << endl;
+	cout << "run_acc() on 412 returns " << run_acc(412) << endl;
+
+
+	for (int64_t i = 0; i < INT64_MAX; i++)
+	{
+		int64_t v = run_acc(i);
+		if (v == 2026)
+		{
+			cout << "[" << i << "] = " << v << endl;
+		}
+	}
 }

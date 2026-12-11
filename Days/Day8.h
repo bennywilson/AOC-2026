@@ -1,6 +1,6 @@
 #include "Common.h"
 
-char calculate_idx(string& seed, int64_t idx)
+static char calculate_idx(string& seed, int64_t idx)
 {
     if (idx < (int64_t)seed.length())
     {
@@ -38,7 +38,7 @@ char calculate_idx(string& seed, int64_t idx)
 /**
  *  Output = wpdtmcsgwpddgmwp
  */
-void day_8_2()
+static void day_8_2()
 {
     cout << "Day 8 Part 2" << endl;
 
@@ -75,7 +75,7 @@ void day_8_2()
 /**
  *  Output = pdtcsgcmgdtcmwpd
  */
-void day_8_1()
+static void day_8_1()
 {
     cout << "Day 8 Part 1" << endl;
 

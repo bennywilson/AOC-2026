@@ -1,6 +1,6 @@
 #include "Common.h"
 
-bool is_sub_seq(const std::string& src, const std::string& sub)
+static bool is_sub_seq(const std::string& src, const std::string& sub)
 {
 	int i = 0;
 	for (int j = 0; j < src.length() && i < sub.length(); j++)
@@ -13,7 +13,7 @@ bool is_sub_seq(const std::string& src, const std::string& sub)
 	return i == sub.length();
 }
 
-bool is_wildcard_done(const string line, const std::vector<int>& wild_card_indices)
+static bool is_wildcard_done(const string line, const std::vector<int>& wild_card_indices)
 {
 	if (wild_card_indices.size() == 0)
 	{
@@ -31,7 +31,7 @@ bool is_wildcard_done(const string line, const std::vector<int>& wild_card_indic
 	return true;
 }
 
-std::unordered_map<char, int> colors =
+static std::unordered_map<char, int> colors =
 {
 	{'r', 0},
 	{'o', 1},
@@ -41,7 +41,7 @@ std::unordered_map<char, int> colors =
 	{'v', 5},
 };
 
-std::unordered_map<char, int> colors_map =
+static std::unordered_map<char, int> colors_map =
 {
 	{0, 'r'},
 	{1, 'o'},
@@ -69,7 +69,7 @@ bool compare_seg(const string& seg_1, const string& seg_2)
 /**
  *	Output = 1613
  */
-void day_4_2()
+static void day_4_2()
 {
 	string line;
 	load_inputs_flat("day4", false, line);
@@ -123,7 +123,7 @@ void day_4_2()
 /**
  *	Output = 7904
  */
-void day_4_1()
+static void day_4_1()
 {
 	string input_buf;
 	load_inputs_flat("day4", false, input_buf);

@@ -1,6 +1,6 @@
 #include "Common.h"
 
-std::unordered_map<char, int> roygbv =
+static std::unordered_map<char, int> roygbv =
 {
 	{'r', 0},
 	{'o', 1},
@@ -10,7 +10,7 @@ std::unordered_map<char, int> roygbv =
 	{'v', 5},
 };
 
-std::unordered_map<char, int> roygbv_rev =
+static std::unordered_map<char, int> roygbv_rev =
 {
 	{0, 'r'},
 	{1, 'o'},
@@ -24,7 +24,7 @@ std::unordered_map<char, int> roygbv_rev =
 /**
  *	Output = 6067
  */
-void day_2_2()
+static void day_2_2()
 {
 	ifstream file("./Days/day2.txt");
 	assert(file.is_open() && "File not found");
@@ -103,7 +103,7 @@ void day_2_2()
 /**
  *	Output = 3660
  */
-void day_2_1()
+static void day_2_1()
 {
 	ifstream file("./Days/day2.txt");
 	assert(file.is_open() && "File not found");

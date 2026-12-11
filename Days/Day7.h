@@ -1,17 +1,13 @@
 #include "Common.h"
 
+#include "Eigen/Dense"
+
 enum class CommandType : int8_t
 {
     At,
     From,
     Between,
 };
-
-bool is_caps(string name)
-{
-	bool is_caps = all_of(name.begin(), name.end(), [](unsigned char c) {return std::isupper(c); });
-	return is_caps;
-}
 
 struct Command
 {
@@ -130,7 +126,7 @@ struct Command
 /**
  * 
  */
-pair<int, int> scan_graph_2(map<string, vector<Command>>& graph, const string& command_name)
+static pair<int, int> scan_graph_2(map<string, vector<Command>>& graph, const string& command_name)
 {
 	pair<int, int> ret(INT_MAX, INT_MAX);
 	if (!graph.contains(command_name))
@@ -185,91 +181,31 @@ pair<int, int> scan_graph_2(map<string, vector<Command>>& graph, const string& c
 }
 
 
-bool is_valid(pair<int, int> p)
+static bool is_valid(pair<int, int> p)
 {
 	return abs(p.first) < INT_MAX && abs(p.second)< INT_MAX;
 }
 
-void day_7_2()
+#include "Eigen/Dense"
+static void day_7_2()
 {
 	cout << "Day 7 Part 2" << endl;
 
-	string input_buf;
-	load_inputs_flat("day7", 0, input_buf);
+		// Define a 3x3 matrix and a 3x1 vector
+		Eigen::Matrix3f A;
+		Eigen::Vector3f b;
 
-	string line;
-	istringstream input_stream(input_buf);
+		A << 1, 2, 3,
+			4, 5, 6,
+			7, 8, 10;
+		b << 3, 3, 4;
 
-	// Build commands
-	map<string, vector<Command>> command_map;
-	while (getline(input_stream, line))
-	{
-		Command new_command(line);
-		command_map[new_command.name].push_back(new_command);
-	}
+		// Solve Ax = b using QR decomposition
+		Eigen::Vector3f x = A.colPivHouseholderQr().solve(b);
 
-	while (1)
-	{
-		for (auto& c : command_map)
-		{
-			scan_graph_2(command_map, c.first);
-
-			for (auto& cl : c.second)
-			{				
-				if (cl.command_type == CommandType::Between)
-				{
-					pair<int, int> a = scan_graph_2(command_map, cl.dependencies[0]);
-					pair<int, int> b = scan_graph_2(command_map, cl.name);
-					pair<int, int> c = scan_graph_2(command_map, cl.dependencies[1]);
-
-					if (!is_valid(a) && is_valid(b) && is_valid(c))
-					{
-						Command new_command;
-						new_command.command_type = CommandType::At;
-						new_command.position[0] = 2 * b.first - c.first;
-						new_command.position[1] = 2 * b.second - c.second;
-
-						command_map[cl.dependencies[0]].push_back(new_command);
-					}
-					else if (is_valid(a) && is_valid(b) && !is_valid(c))
-					{
-						Command new_command;
-						new_command.command_type = CommandType::At;
-						new_command.position[0] = 2 * b.first - a.first;
-						new_command.position[1] = 2 * b.second - a.second;
-
-						command_map[cl.dependencies[1]].push_back(new_command);
-
-					}
-				}
-				else if (cl.command_type == CommandType::From)
-				{
-					pair<int, int> a = scan_graph_2(command_map, cl.dependencies[0]);
-					pair<int, int> b = scan_graph_2(command_map, cl.name);
-					if (!is_valid(a) && is_valid(b))
-					{
-						Command new_command;
-						new_command.command_type = CommandType::At;
-						new_command.position[0] = b.first - cl.delta[0];
-						new_command.position[1] = b.second - cl.delta[1];
-						command_map[cl.dependencies[0]].push_back(new_command);
-
-					}
-				}
-			}
-		}
-
-		string shovel_name = "X";
-		auto [shovel_x, shovel_y] = scan_graph_2(command_map, shovel_name);
-		if (abs(shovel_x) < INT_MAX)
-		{
-			static int breakhere = 0;
-			breakhere++;
-		}
-	}
-	string shovel_name = "X";
-	auto [shovel_x, shovel_y] = scan_graph_2(command_map, shovel_name);
-	cout << "X IS at " << shovel_x << " " << shovel_y << endl;
+		std::cout << "Solution:\n" << x << std::endl;
+	//	return 0;
+	//}
 }
 
 /**
@@ -301,7 +237,7 @@ pair<int, int> scan_graph(map<string, Command>& graph, string& command_name)
 	return pair(-1, -1);
 }
 
-void day_7_1()
+static void day_7_1()
 {
     cout << "Day 7 Part 1" << endl;
 

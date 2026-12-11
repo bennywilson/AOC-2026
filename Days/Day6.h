@@ -46,7 +46,7 @@
 * 
 * Final answer: (42, 40)
 */
-void day_6_2()
+static void day_6_2()
 {
     cout << "Day 6 Part 2" << endl;
 
@@ -217,7 +217,7 @@ void day_6_2()
 /**
  *	Output = 1252
  */
-void day_6_1()
+static void day_6_1()
 {
 	cout << "Day 6 Part 1" << endl;
 
