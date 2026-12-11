@@ -10,6 +10,7 @@
 #include "Days/Day7.h"
 #include "Days/Day8.h"
 #include "Days/Day9.h"
+#include "Days/Day10.h"
 
 using namespace std;
 
@@ -39,7 +40,10 @@ int main()
 	//day_8_1();
 	//day_8_2();
 
-	day_9();
+//	day_9();
+
+	day_10_1();
+
 	static char a = getchar();
 
 	return 0;

@@ -321,7 +321,13 @@ int64_t trace_circuit(int x, int y, Dir from)
     bool visited_top = visited.contains(top_idx) || !can_go_up(top_idx);
     bool visited_bottom = visited.contains(bottom_idx) || !can_go_down(bottom_idx);
 
-    cout << visited.size() << endl;
+    static size_t max_val = 0;
+
+    if (visited.size() > max_val)
+    {
+        max_val = visited.size();
+        cout << max_val << endl;
+    }
     TRACE_LOG(tab << "Shape = " << s);
     
     /*
@@ -564,8 +570,8 @@ int64_t trace_circuit(int x, int y, Dir from)
 void day_9()
 {
     cout << "Day 9 Part 1\n";
-
-    load_inputs_2d("day9", 1, g_board, g_board_width, g_board_height, g_board_length);
+    
+    load_inputs_2d("day9", 0, g_board, g_board_width, g_board_height, g_board_length);
    
 
     for (int i = 0; i < g_board_length; i++)

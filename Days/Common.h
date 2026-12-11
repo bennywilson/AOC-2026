@@ -37,6 +37,71 @@ int g_board_length = 0;
 #endif
 
 
+struct Vec2
+{
+	Vec2() :
+		x(0),
+		y(0)
+	{ }
+
+	Vec2(const int64_t in_x, const int64_t in_y) :
+		x(in_x),
+		y(in_y) {}
+
+	Vec2(const int64_t idx)
+	{
+		x = idx % g_board_width;
+		y = idx / g_board_width;
+	}
+
+	Vec2 operator+(const Vec2& op2) const
+	{
+		return Vec2(x + op2.x, y + op2.y);
+	}
+
+	Vec2 operator-(const Vec2& op2) const
+	{
+		return Vec2(x - op2.x, y - op2.y);
+	}
+
+	Vec2 operator*(const int64_t op2) const
+	{
+		return Vec2(op2 * x, op2 * y);
+	}
+
+	bool operator==(const Vec2& op2) const
+	{
+		return x == op2.x && y == op2.y;
+	}
+
+	bool operator!=(const Vec2& op2) const
+	{
+		return x != op2.x || y != op2.y;
+	}
+
+	bool valid() const
+	{
+		return x >= 0 && x < g_board_width && y >= 0 && y < g_board_height;
+	}
+
+	int64_t index() const
+	{
+		if (valid())
+		{
+			return x + y * g_board_width;
+		}
+		else
+		{
+			return -1;
+		}
+	}
+
+	int64_t x;
+	int64_t y;
+};
+
+
+
 void load_inputs_flat(const std::string& input_file, bool load_sample, std::string& output)
 {
 	std::string file_name;
