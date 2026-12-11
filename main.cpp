@@ -11,6 +11,7 @@
 #include "Days/Day8.h"
 #include "Days/Day9.h"
 #include "Days/Day10.h"
+#include "Days/Day11.h"
 
 using namespace std;
 
@@ -42,7 +43,9 @@ int main()
 
 //	day_9();
 
-	day_10_1();
+//	day_10_1();
+
+	day_11_1();
 
 	static char a = getchar();
 

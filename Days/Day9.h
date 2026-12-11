@@ -1,8 +1,7 @@
 #include "Common.h"
 
-
 struct Tile;
-vector<Tile> tiles;
+static vector<Tile> tiles;
 
 struct Tile
 {

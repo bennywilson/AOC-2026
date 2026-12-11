@@ -133,6 +133,7 @@
     <ClInclude Include="Days\Common.h" />
     <ClInclude Include="Days\Day1.h" />
     <ClInclude Include="Days\Day10.h" />
+    <ClInclude Include="Days\Day11.h" />
     <ClInclude Include="Days\Day2.h" />
     <ClInclude Include="Days\Day3.h" />
     <ClInclude Include="Days\Day4.h" />
@@ -151,6 +152,8 @@
     <Text Include="Days\day10_4.txt" />
     <Text Include="Days\day10_5.txt" />
     <Text Include="Days\day10_sample.txt" />
+    <Text Include="Days\day11.txt" />
+    <Text Include="Days\day11_sample.txt" />
     <Text Include="Days\day2.txt" />
     <Text Include="Days\day3.txt" />
     <Text Include="Days\day3_sample.txt" />
