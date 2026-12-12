@@ -142,6 +142,7 @@
     <ClInclude Include="Days\Day6.h" />
     <ClInclude Include="Days\Day8.h" />
     <ClInclude Include="Days\Day9.h" />
+    <ClInclude Include="Days\eigen_tests.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Days\day1.txt" />
