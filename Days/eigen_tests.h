@@ -10,9 +10,154 @@ void add_landmark(string& landmark, map<string, int64_t>& landmark_indices)
 	}
 }
 
+typedef map<string, double> ConstraintRow;
+typedef pair<int, int> IntPair;
+
+class LinearSystem
+{
+public:
+
+	void load_constraints(const char* file_name)
+	{
+		string input_buf;
+		load_inputs_flat(string(file_name), 0, input_buf);
+
+		string line;
+		istringstream input_stream(input_buf);
+
+		typedef map<string, double> ConstraintRow;		// Rename to row
+		vector<ConstraintRow> constraint_row;
+		vector<Vec2> rhs_values;
+
+		LinearSystem linear_system;
+
+		while (getline(input_stream, line))
+		{
+			add_constraint(line);
+		}
+	}
+
+	IntPair extract_numbers(const string& constraint_str)
+	{
+		regex num_regex(R"(-?\d+(\.\d+)?)");
+		sregex_iterator cur_match(constraint_str.begin(), constraint_str.end(), num_regex);
+		sregex_iterator last_match;
+
+		static vector<int> nums;
+		nums.clear();
+
+		IntPair ret;
+		int count = 0;
+		while (cur_match != last_match)
+		{
+			nums.push_back(std::stoi(cur_match->str()));
+			cur_match++;
+			count++;
+		}
+		assert(count == 2);
+
+		return IntPair{ nums[0], nums[1]};
+	}
+
+	void add_constraint(const string& constraint_str)
+	{
+		const string name = constraint_str.substr(0, constraint_str.find(' '));
+		assert(is_caps(name));
+
+		ConstraintRow row;
+		row[name] = 1;
+
+		if (constraint_str.find(" is at ") != string::npos)
+		{
+			const IntPair nums = extract_numbers(constraint_str);
+			rhs_values.push_back(nums);
+
+			cout << name << " - at " << nums.first << ", " << nums.second << endl;
+
+		}
+		else if (constraint_str.find(" from ") != string::npos)
+		{
+			const size_t dependency_offset = constraint_str.find(" from ") + 6;
+			const string dependency = constraint_str.substr(dependency_offset);
+			row[dependency] = -1;
+
+			const IntPair nums = extract_numbers(constraint_str);
+			rhs_values.push_back(nums);
+
+			cout << name << " - is " << nums.first << ", " << nums.second << " from " << dependency << endl;
+		}
+		else if (constraint_str.find(" between ") != string::npos)
+		{
+			const size_t between_offset = constraint_str.find(" between ");
+			const string between_expr = constraint_str.substr(between_offset);
+			const std::string delimiter = " and ";
+
+			const size_t pos = between_expr.find(delimiter);
+
+
+
+			if (pos != std::string::npos) {
+				const string dependency1 = between_expr.substr(0, pos);
+				row[dependency1] = -0.5;
+
+				const string dependency2 = between_expr.substr(pos + delimiter.length());
+				row[dependency2] = -0.5;
+
+				cout << name << " - is between " << dependency1 << " and " << dependency2 << endl;
+				//std::cout << "(" << location_0 << ", " << location_1 << ")" << endl;
+			}
+
+			/*
+			command_type = CommandType::Between;
+
+			between_offset += 9;
+
+			string between_expr = command_string.substr(between_offset);
+			//cout << "substr = (" << between_expr << ") - ";
+
+			std::string delimiter = " and ";
+
+			size_t pos = between_expr.find(delimiter);
+			if (pos != std::string::npos) {
+				dependencies[0] = between_expr.substr(0, pos);
+				dependencies[1] = between_expr.substr(pos + delimiter.length());
+
+				//std::cout << "(" << location_0 << ", " << location_1 << ")" << endl;
+			}*/
+		}
+	}
+	map<string, int64_t> landmark_columns;
+	vector<IntPair> rhs_values;
+
+};
+
 static void verify_7_2()
 {
 	cout << "\nVerify 7 2 2 =================\n\n";
+
+	if (1)
+	{
+		LinearSystem linear_system;
+		linear_system.load_constraints("day7_sample");
+
+		/*string input_buf;
+		load_inputs_flat("day7", 0, input_buf);
+
+		string line;
+		istringstream input_stream(input_buf);
+
+
+		typedef map<string, double> ConstraintRow;		// Rename to row
+		vector<ConstraintRow> constraint_row;
+		vector<Vec2> rhs_values;
+
+		LinearSystem linear_system;
+
+		while (getline(input_stream, line))
+		{
+			linear_system.add_constraint(line);
+		}*/
+	}
 	if (1)
 	{
 		string input_buf;
@@ -22,7 +167,7 @@ static void verify_7_2()
 		istringstream input_stream(input_buf);
 
 
-		typedef map<string, double> ConstraintRow;		// Rename to row
+
 		vector<ConstraintRow> constraint_row;
 		vector<Vec2> rhs_values;
 
