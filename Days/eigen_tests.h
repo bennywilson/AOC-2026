@@ -2,37 +2,145 @@
 #include "Common.h"
 #include "Eigen/Dense"
 
+void add_landmark(string& landmark, map<string, int64_t>& landmark_indices)
+{
+	if (!landmark_indices.contains(landmark))
+	{
+		landmark_indices[landmark] = (int64_t)landmark_indices.size();
+	}
+}
 
 static void verify_7_2()
 {
-	Eigen::MatrixXd M(8, 9);
-	Eigen::MatrixXd b(8, 2);
-	//			A			B			C			D			E			F			G			H		SHOVEL
-	M <<		1,			0,			0,			0,			0,			0,			0,			0,		0,			// A is at 10606, 13707.
-				-1,			1,			0,			0,			0,			0,			0,			0,		0,			// B is + 17, -161 from A
-				0,			0,			1,			-1,			0,			0,			0,			0,		0,			// C is - 91, +60 from D
-				0,			0,			0,			0,			1,			0,			0,			0,		0,			// E is at 10379, 13888
-				0,			0,			0,			0,			0,			0,			1,			-1,		0,			// G is + 0, -0 from H	
-				0,			0,			-0.5,		0,			0,			-0.5,		0.,			0.,		1,			// SHOVEL is between F and C
-				0,			0,			0,			0,			0,			1,			0,			0,		0,			// F is at 9960, 13817
-				0,			-0.5,		0,			1,			-0.5,		0,			0,			0,		0;			// D is between E and B*/
+	cout << "\nVerify 7 2 2 =================\n\n";
+	if (1)
+	{
+		string input_buf;
+		load_inputs_flat("day7",0, input_buf);
 
-	b <<		10606,		13707,
-				17,			-161,
-				-91,		60,
-				10379,		13888,
-				0,			0,
-				0,			0,
-				9960,		13817,
-				0,			0;
-	Eigen::MatrixXd P = M.colPivHouseholderQr().solve(b);   // 8 x 2: row i = (x, y) of variable i
+		string line;
+		istringstream input_stream(input_buf);
 
-	const char* names = "ABCDEFGH";
-	for (int i = 0; i < 9; ++i)
-		std::cout << names[i] << " = (" << P(i, 0) << ", " << P(i, 1) << ")\n";
 
-	std::cout << "Residual: " << (M * P - b).norm() << "\n";
+		typedef map<string, double> ConstraintRow;		// Rename to row
+		vector<ConstraintRow> constraint_row;
+		vector<Vec2> rhs_values;
+
+		map<string, int64_t> landmark_columns;
+
+		while (getline(input_stream, line))
+		{
+			Command new_command(line);
+
+			ConstraintRow c;
+			string landmark = new_command.name;
+			c[landmark] = 1;
+
+			add_landmark(landmark, landmark_columns);
+
+			if (new_command.command_type == CommandType::At)
+			{
+				rhs_values.push_back(Vec2(new_command.position[0], new_command.position[1]));
+			}
+			else if (new_command.command_type == CommandType::Between)
+			{
+				c[new_command.dependencies[0]] = -0.5;
+				c[new_command.dependencies[1]] = -0.5;
+
+				add_landmark(new_command.dependencies[0], landmark_columns);
+				add_landmark(new_command.dependencies[1], landmark_columns);
+				rhs_values.push_back(Vec2(0, 0));
+			}
+			else if (new_command.command_type == CommandType::From)
+			{
+				c[new_command.dependencies[0]] = -1;
+
+				add_landmark(new_command.dependencies[0], landmark_columns);
+				rhs_values.push_back(Vec2(new_command.delta[0], new_command.delta[1]));
+
+			}
+			
+			constraint_row.push_back(c);
+
+		}
+
+		assert(rhs_values.size() == constraint_row.size());
+
+		Eigen::MatrixXd constraint_matrix(rhs_values.size(), landmark_columns.size());
+		Eigen::MatrixXd right_hand_side(rhs_values.size(), 2);
+
+		constraint_matrix.setZero();
+		right_hand_side.setZero();
+
+		for (int64_t i = 0; i < (int64_t)constraint_row.size(); ++i)
+		{
+			ConstraintRow& row = constraint_row[i];
+			for (auto landmark : row)
+			{
+				int64_t landmark_idx = landmark_columns[landmark.first];
+				constraint_matrix(i, landmark_idx) = landmark.second;
+
+			}
+
+			Vec2& point = rhs_values[i];
+			right_hand_side(i, 0) = (double)point.x;
+			right_hand_side(i, 1) = (double)point.y;
+		}
+
+
+		Eigen::MatrixXd solved = constraint_matrix.colPivHouseholderQr().solve(right_hand_side);
+
+		for (auto l : landmark_columns)
+		{
+			std::cout << l.first << " = (" << solved(l.second, 0) << ", " << solved(l.second, 1) << ")\n";
+
+			if (l.first == "X")
+			{
+				static int breakhere = 0;
+				breakhere++;
+			}
+		}
+
+		std::cout << "Residual: " << (constraint_matrix * solved - right_hand_side).norm() << "\n";
+	}
+	if (0)
+	{
+		Eigen::MatrixXd constraint_matrix(8, 9);
+		Eigen::MatrixXd right_hand_side(8, 2);	// (x, y) per constraint
+
+		//			A			B			C			D			E			F			G			H		SHOVEL
+		constraint_matrix << 1, 0, 0, 0, 0, 0, 0, 0, 0,			// A is at 10606, 13707.
+			-1, 1, 0, 0, 0, 0, 0, 0, 0,							// B is + 17, -161 from A
+			0, 0, 1, -1, 0, 0, 0, 0, 0,							// C is - 91, +60 from D
+			0, 0, 0, 0, 1, 0, 0, 0, 0,							// E is at 10379, 13888
+			0, 0, 0, 0, 0, 0, 1, -1, 0,							// G is + 0, -0 from H	g = 14, 15 from 
+			0, 0, -0.5, 0, 0, -0.5, 0., 0., 1,					// SHOVEL is between F and C
+			0, 0, 0, 0, 0, 1, 0, 0, 0,							// F is at 9960, 13817
+			0, -0.5, 0, 1, -0.5, 0, 0, 0, 0;					// D is between E and B*/
+
+		right_hand_side << 10606, 13707,
+			17, -161,
+			-91, 60,
+			10379, 13888,
+			0, 0,
+			0, 0,
+			9960, 13817,
+			0, 0;
+
+		cout << "Day 7 Part 1" << endl;
+
+
+
+		Eigen::MatrixXd solved = constraint_matrix.colPivHouseholderQr().solve(right_hand_side);
+
+		const char* names[] = { "A", "B", "C", "D", "E", "F", "G", "H", "SHOVEL" };
+		for (int i = 0; i < 9; ++i)
+			std::cout << names[i] << " = (" << solved(i, 0) << ", " << solved(i, 1) << ")\n";
+
+		std::cout << "Residual: " << (constraint_matrix * solved - right_hand_side).norm() << "\n";
+	}
 }
+
 
 /**
 *	(13, 4, 1) * [a   b ] = (47, 30)
@@ -77,7 +185,6 @@ static void verify_6_2()
 static void eigen_test()
 {
 	cout << "eigen_test ------------------------------------" << endl;
-//	verify_6_2();
 
 	verify_7_2();
 }
