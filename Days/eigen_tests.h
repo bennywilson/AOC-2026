@@ -72,7 +72,7 @@ public:
 			const IntPair nums = extract_numbers(constraint_str);
 			rhs_values.push_back(nums);
 
-			cout << name << " - at " << nums.first << ", " << nums.second << endl;
+			cout << name << " - at " << rhs_values[rhs_values.size() - 1].first << ", " << rhs_values[rhs_values.size() - 1].second << endl;
 
 		}
 		else if (constraint_str.find(" from ") != string::npos)
@@ -84,7 +84,7 @@ public:
 			const IntPair nums = extract_numbers(constraint_str);
 			rhs_values.push_back(nums);
 
-			cout << name << " - is " << nums.first << ", " << nums.second << " from " << dependency << endl;
+			cout << name << " - is " << rhs_values[rhs_values.size() - 1].first << ", " << rhs_values[rhs_values.size() - 1].second<< " from " << dependency << endl;
 		}
 		else if (constraint_str.find(" between ") != string::npos)
 		{
@@ -103,27 +103,10 @@ public:
 				const string dependency2 = between_expr.substr(pos + delimiter.length());
 				row[dependency2] = -0.5;
 
+				rhs_values.push_back(IntPair{ 0, 0 });
+
 				cout << name << " - is between " << dependency1 << " and " << dependency2 << endl;
-				//std::cout << "(" << location_0 << ", " << location_1 << ")" << endl;
 			}
-
-			/*
-			command_type = CommandType::Between;
-
-			between_offset += 9;
-
-			string between_expr = command_string.substr(between_offset);
-			//cout << "substr = (" << between_expr << ") - ";
-
-			std::string delimiter = " and ";
-
-			size_t pos = between_expr.find(delimiter);
-			if (pos != std::string::npos) {
-				dependencies[0] = between_expr.substr(0, pos);
-				dependencies[1] = between_expr.substr(pos + delimiter.length());
-
-				//std::cout << "(" << location_0 << ", " << location_1 << ")" << endl;
-			}*/
 		}
 	}
 	map<string, int64_t> landmark_columns;
@@ -158,7 +141,7 @@ static void verify_7_2()
 			linear_system.add_constraint(line);
 		}*/
 	}
-	if (1)
+	if (0)
 	{
 		string input_buf;
 		load_inputs_flat("day7",0, input_buf);
