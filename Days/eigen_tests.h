@@ -95,6 +95,12 @@ public:
 			constraint_rows.push_back(row);
 		}
 
+		// Add rhs
+		const string x_pos_landmark("x_pos");
+		const string y_pos_landmark("y_pos");
+		add_landmark(x_pos_landmark);
+		add_landmark(y_pos_landmark);
+
 		// Build header
 		const size_t num_landmarks = landmark_indices.size();
 		const size_t num_constraints = constraint_rows.size();
@@ -105,6 +111,10 @@ public:
 		}
 
 		// Build matrix
+
+		const size_t x_pos_idx = landmark_indices[x_pos_landmark];
+		const size_t y_pos_idx = landmark_indices[y_pos_landmark];
+
 		constraints_matrix.resize(num_constraints, vector<double>(num_landmarks, 0));
 		for (int constraint_idx = 0; constraint_idx < constraint_rows.size(); constraint_idx++)
 		{
@@ -114,10 +124,13 @@ public:
 				const size_t landmark_idx = landmark_indices[l.first];
 				constraints_matrix[constraint_idx][landmark_idx] = l.second;
 			}
+			constraints_matrix[constraint_idx][x_pos_idx] = rhs_values[constraint_idx].first;
+			constraints_matrix[constraint_idx][y_pos_idx] = rhs_values[constraint_idx].second;
+
 		}
 
 
-	//	debug_print();
+		debug_print();
 	}
 
 	IntPair extract_numbers(const string& constraint_str)
@@ -163,7 +176,7 @@ public:
 		}
 	}
 
-	void add_scalar_multiplie(const int r1, const double scalar, const int r2)
+	void add_scalar_multiple(const int r1, const double scalar, const int r2)
 	{
 		for (int i = 0; i < landmark_indices.size(); i++)
 		{
@@ -175,7 +188,87 @@ public:
 	void solve()
 	{
 		debug_print();
-		swap_rows(1,2);
+
+		// Move all zero rows to the bottom
+		for (int r = 0; r < constraints_matrix.size(); r++)
+		{
+			bool is_row_zero = true;
+			for (const auto c : constraints_matrix[r])
+			{
+				if (c != 0.)
+				{
+					is_row_zero = false;
+					break;
+				}
+			}
+
+			if (is_row_zero)
+			{
+				vector<double> swap = move(constraints_matrix[r]);
+				constraints_matrix.erase(constraints_matrix.begin() + r);
+				constraints_matrix.emplace_back();
+				constraints_matrix.back() = swap;
+			}
+		}
+
+		// Sort by left-most magnitude
+		std::sort(constraints_matrix.begin(), constraints_matrix.end(), [](const vector<double>& a, const vector<double>& b) {
+			assert(a.size() == b.size());
+			for (int i = 0; i < a.size() - 2; i++)
+			{
+				const double abs_a = abs(a[i]);
+				const double abs_b = abs(b[i]);
+				if (abs_a == abs_b)
+				{
+					continue;
+				}
+
+				return abs_a > abs_b;
+			}
+			return a > b; // true means 'a' comes before 'b'
+		});
+
+		cout << "Sort matrix ====================================================\n";
+		debug_print();
+
+		// Eliminate
+		for (int r = 0; r < constraints_matrix.size(); r++)
+		{
+			size_t leading = 0;
+			auto& row = constraints_matrix[r]; 
+			while (leading < row.size())
+			{
+				if (row[leading] != 0)
+				{
+					break;
+				}
+				leading++;
+			}
+
+			if (leading >= row.size())
+			{
+				// Hit a row of all zeroes so we're done
+				break;
+			}
+
+			// Leading entry is 1
+			multiply_row(r, 1. / row[leading]);
+
+
+			//  *	Output = 11864,12266
+			for (int i = 0; i < constraints_matrix.size(); i++)
+			{
+				if (i == r)
+				{
+					continue;
+				}
+
+				const double factor = -constraints_matrix[i][leading] / row[leading];
+				add_scalar_multiple(r, -constraints_matrix[i][leading], i);
+			}
+
+		}
+		cout << "Eliminate ====================================================\n";
 		debug_print();
 	}
 
