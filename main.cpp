@@ -12,6 +12,7 @@
 #include "Days/Day9.h"
 #include "Days/Day10.h"
 #include "Days/Day11.h"
+#include "Days/Day12.h"
 #include "Days/eigen_tests.h"
 
 using namespace std;
@@ -36,19 +37,20 @@ int main()
 	//day_6_1();
 	//day_6_2();
 
-	day_7();
+	//day_7();
 
 	//day_8_1();
 	//day_8_2();
 
-//	day_9();
+	//day_9();
 
-//	day_10_1();
+	//day_10_1();
 
 	//day_11_1();
 
-	//eigen_test();
-
+	day_12_1();
+	day_12_2();
+	
 	static char a = getchar();
 
 	return 0;
