@@ -36,8 +36,7 @@ int main()
 	//day_6_1();
 	//day_6_2();
 
-	//day_7_1();
-	//day_7_2();
+	day_7();
 
 	//day_8_1();
 	//day_8_2();
@@ -48,7 +47,7 @@ int main()
 
 	//day_11_1();
 
-	eigen_test();
+	//eigen_test();
 
 	static char a = getchar();
 
