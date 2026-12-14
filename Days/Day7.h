@@ -185,29 +185,7 @@ static bool is_valid(pair<int, int> p)
 {
 	return abs(p.first) < INT_MAX && abs(p.second)< INT_MAX;
 }
-
-#include "Eigen/Dense"
-static void day_7_2()
-{
-	cout << "Day 7 Part 2" << endl;
-
-		// Define a 3x3 matrix and a 3x1 vector
-		Eigen::Matrix3f A;
-		Eigen::Vector3f b;
-
-		A << 1, 2, 3,
-			4, 5, 6,
-			7, 8, 10;
-		b << 3, 3, 4;
-
-		// Solve Ax = b using QR decomposition
-		Eigen::Vector3f x = A.colPivHouseholderQr().solve(b);
-
-		std::cout << "Solution:\n" << x << std::endl;
-	//	return 0;
-	//}
-}
-
+ 
 /**
  *	Output = 11864,12266
  */

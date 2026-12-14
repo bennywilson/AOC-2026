@@ -1,6 +1,7 @@
 
 #include "Common.h"
 #include "Eigen/Dense"
+#include <iomanip>
 
 void add_landmark(string& landmark, map<string, int64_t>& landmark_indices)
 {
@@ -17,24 +18,107 @@ class LinearSystem
 {
 public:
 
+	void add_landmark(const string& landmark)
+	{
+		if (!landmark_indices.contains(landmark))
+		{
+			landmark_indices[landmark] = (int64_t)landmark_indices.size();
+		}
+	}
+
 	void load_constraints(const char* file_name)
 	{
-		string input_buf;
-		load_inputs_flat(string(file_name), 0, input_buf);
-
-		string line;
-		istringstream input_stream(input_buf);
-
 		typedef map<string, double> ConstraintRow;		// Rename to row
-		vector<ConstraintRow> constraint_row;
-		vector<Vec2> rhs_values;
+	//	map<string, int64_t> landmark_columns;
+
+		vector<ConstraintRow> constraint_rows;
+		vector<IntPair> rhs_values;
 
 		LinearSystem linear_system;
 
-		while (getline(input_stream, line))
+		
+		string input_buf;
+		load_inputs_flat(string(file_name), 0, input_buf);
+		istringstream input_stream(input_buf);
+		string constraint_str;
+		while (getline(input_stream, constraint_str))
 		{
-			add_constraint(line);
+			const string name = constraint_str.substr(0, constraint_str.find(' '));
+			assert(is_caps(name));
+			add_landmark(name);
+
+			ConstraintRow row;
+			row[name] = 1;
+
+			if (constraint_str.find(" is at ") != string::npos)
+			{
+				const IntPair nums = extract_numbers(constraint_str);
+				rhs_values.push_back(nums);
+
+				cout << name << " - at " << rhs_values[rhs_values.size() - 1].first << ", " << rhs_values[rhs_values.size() - 1].second << endl;
+
+			}
+			else if (constraint_str.find(" from ") != string::npos)
+			{
+				const size_t dependency_offset = constraint_str.find(" from ") + 6;
+				const string dependency = constraint_str.substr(dependency_offset);
+				add_landmark(dependency);
+				row[dependency] = -1;
+
+				const IntPair nums = extract_numbers(constraint_str);
+				rhs_values.push_back(nums);
+
+				cout << name << " - is " << rhs_values[rhs_values.size() - 1].first << ", " << rhs_values[rhs_values.size() - 1].second << " from " << dependency << endl;
+			}
+			else if (constraint_str.find(" between ") != string::npos)
+			{
+				const size_t between_offset = constraint_str.find(" between ");
+				const string between_expr = constraint_str.substr(between_offset + 9);
+				const std::string delimiter = " and ";
+
+				const size_t pos = between_expr.find(delimiter);
+
+				if (pos != std::string::npos) {
+					const string dependency1 = between_expr.substr(0, pos);
+					add_landmark(dependency1);
+					row[dependency1] = -0.5;
+
+					const string dependency2 = between_expr.substr(pos + delimiter.length());
+					add_landmark(dependency2);
+					row[dependency2] = -0.5;
+
+					rhs_values.push_back(IntPair{ 0, 0 });
+
+					cout << name << " - is between " << dependency1 << " and " << dependency2 << endl;
+				}
+			}
+
+			constraint_rows.push_back(row);
 		}
+
+		// Build header
+		const size_t num_landmarks = landmark_indices.size();
+		const size_t num_constraints = constraint_rows.size();
+		constraint_header.resize(num_landmarks);
+		for (const auto& c : landmark_indices)
+		{
+			constraint_header[c.second] = c.first;
+		}
+
+		// Build matrix
+		constraints_matrix.resize(num_constraints, vector<double>(num_landmarks, 0));
+		for (int constraint_idx = 0; constraint_idx < constraint_rows.size(); constraint_idx++)
+		{
+			const auto& c = constraint_rows[constraint_idx];
+			for (const auto& l : c)
+			{
+				const size_t landmark_idx = landmark_indices[l.first];
+				constraints_matrix[constraint_idx][landmark_idx] = l.second;
+			}
+		}
+
+
+		debug_print();
 	}
 
 	IntPair extract_numbers(const string& constraint_str)
@@ -59,59 +143,42 @@ public:
 		return IntPair{ nums[0], nums[1]};
 	}
 
-	void add_constraint(const string& constraint_str)
+	
+	void debug_print()
 	{
-		const string name = constraint_str.substr(0, constraint_str.find(' '));
-		assert(is_caps(name));
-
-		ConstraintRow row;
-		row[name] = 1;
-
-		if (constraint_str.find(" is at ") != string::npos)
+		cout << "Print Matrix ========================\n";
+		for (const auto& header : constraint_header)
 		{
-			const IntPair nums = extract_numbers(constraint_str);
-			rhs_values.push_back(nums);
-
-			cout << name << " - at " << rhs_values[rhs_values.size() - 1].first << ", " << rhs_values[rhs_values.size() - 1].second << endl;
-
+			cout << setw(15) << header;
 		}
-		else if (constraint_str.find(" from ") != string::npos)
+
+		cout << endl;
+		for (const auto& r : constraints_matrix)
 		{
-			const size_t dependency_offset = constraint_str.find(" from ") + 6;
-			const string dependency = constraint_str.substr(dependency_offset);
-			row[dependency] = -1;
-
-			const IntPair nums = extract_numbers(constraint_str);
-			rhs_values.push_back(nums);
-
-			cout << name << " - is " << rhs_values[rhs_values.size() - 1].first << ", " << rhs_values[rhs_values.size() - 1].second<< " from " << dependency << endl;
-		}
-		else if (constraint_str.find(" between ") != string::npos)
-		{
-			const size_t between_offset = constraint_str.find(" between ");
-			const string between_expr = constraint_str.substr(between_offset);
-			const std::string delimiter = " and ";
-
-			const size_t pos = between_expr.find(delimiter);
-
-
-
-			if (pos != std::string::npos) {
-				const string dependency1 = between_expr.substr(0, pos);
-				row[dependency1] = -0.5;
-
-				const string dependency2 = between_expr.substr(pos + delimiter.length());
-				row[dependency2] = -0.5;
-
-				rhs_values.push_back(IntPair{ 0, 0 });
-
-				cout << name << " - is between " << dependency1 << " and " << dependency2 << endl;
+			for (const auto& c : r)
+			{
+				if (isfinite(c) && std::trunc(c) == c)
+				{
+					cout << setw(15) << (int64_t)c;
+				}
+				else
+				{
+					cout << setw(15) << c;
+				}
 			}
+
+			cout << "\n";
 		}
+
+		cout << "\n\n";
 	}
-	map<string, int64_t> landmark_columns;
+
+	vector<string> constraint_header;
+
+	vector<std::vector<double>> constraints_matrix;
 	vector<IntPair> rhs_values;
 
+	map<string, int64_t> landmark_indices;
 };
 
 static void verify_7_2()
@@ -236,15 +303,16 @@ static void verify_7_2()
 		Eigen::MatrixXd constraint_matrix(8, 9);
 		Eigen::MatrixXd right_hand_side(8, 2);	// (x, y) per constraint
 
-		//			A			B			C			D			E			F			G			H		SHOVEL
-		constraint_matrix << 1, 0, 0, 0, 0, 0, 0, 0, 0,			// A is at 10606, 13707.
-			-1, 1, 0, 0, 0, 0, 0, 0, 0,							// B is + 17, -161 from A
-			0, 0, 1, -1, 0, 0, 0, 0, 0,							// C is - 91, +60 from D
-			0, 0, 0, 0, 1, 0, 0, 0, 0,							// E is at 10379, 13888
-			0, 0, 0, 0, 0, 0, 1, -1, 0,							// G is + 0, -0 from H	g = 14, 15 from 
-			0, 0, -0.5, 0, 0, -0.5, 0., 0., 1,					// SHOVEL is between F and C
-			0, 0, 0, 0, 0, 1, 0, 0, 0,							// F is at 9960, 13817
-			0, -0.5, 0, 1, -0.5, 0, 0, 0, 0;					// D is between E and B*/
+		//	A		B		C		D		E		F		G		H		SHOVEL
+		constraint_matrix << 
+			1,		0,		0,		0,		0,		0,		0,		0,		0,			// A is at 10606, 13707.
+			-1,		1,		0,		0,		0,		0,		0,		0,		0,							// B is + 17, -161 from A
+			0,		0,		1,		-1,		0,		0,		0,		0,		0,							// C is - 91, +60 from D
+			0,		0,		0,		0,		1,		0,		0,		0,		0,							// E is at 10379, 13888
+			0,		0,		0,		0,		0,		0,		1,		-1,		0,							// G is + 0, -0 from H	g = 14, 15 from 
+			0,		0,		-0.5,	0,		0,		-0.5,	0.,		0.,		1,					// SHOVEL is between F and C
+			0,		0,		0,		0,		0,		1,		0,		0,		0,							// F is at 9960, 13817
+			0,		-0.5,	0,		1,		-0.5,	0,		0,		0,		0;					// D is between E and B*/
 
 		right_hand_side << 10606, 13707,
 			17, -161,
