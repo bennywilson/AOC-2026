@@ -270,10 +270,31 @@ public:
 		}
 		cout << "Eliminate ====================================================\n";
 		debug_print();
+
+		const size_t shovel_idx = landmark_indices["SHOVEL"];
+		const size_t x_idx = landmark_indices["X"];
+
+		for (int i = 0; i < constraints_matrix.size(); i++)
+		{
+			if (constraints_matrix[i][shovel_idx] != 0)
+			{
+				cout << "Shovel at " << constraints_matrix[i][landmark_indices.size() - 2] << ", " << constraints_matrix[i][landmark_indices.size() - 1] << endl;
+			}
+
+			if (constraints_matrix[i][x_idx] != 0)
+			{
+				cout << "Shovel at " << constraints_matrix[i][landmark_indices.size() - 2] << ", " << constraints_matrix[i][landmark_indices.size() - 1] << endl;
+			}
+
+		}
 	}
 
 	void debug_print()
 	{
+		if (1)
+		{
+			return;
+		}
 		cout << "Print Matrix ========================\n";
 		for (const auto& header : constraint_header)
 		{
@@ -316,7 +337,7 @@ static void verify_7_2()
 	if (1)
 	{
 		LinearSystem linear_system;
-		linear_system.load_constraints("day7_sample");
+		linear_system.load_constraints("day7");
 		linear_system.solve();
 		/*string input_buf;
 		load_inputs_flat("day7", 0, input_buf);
