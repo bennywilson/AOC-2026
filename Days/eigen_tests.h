@@ -32,7 +32,6 @@ public:
 	//	map<string, int64_t> landmark_columns;
 
 		vector<ConstraintRow> constraint_rows;
-		vector<IntPair> rhs_values;
 
 		LinearSystem linear_system;
 
@@ -118,7 +117,7 @@ public:
 		}
 
 
-		debug_print();
+	//	debug_print();
 	}
 
 	IntPair extract_numbers(const string& constraint_str)
@@ -143,7 +142,43 @@ public:
 		return IntPair{ nums[0], nums[1]};
 	}
 
-	
+	void swap_rows(const int r1, const int r2)
+	{
+		assert(r1 != r2);
+
+		vector<double> swap = move(constraints_matrix[r1]);
+		constraints_matrix[r1] = move(constraints_matrix[r2]);
+		constraints_matrix[r2] = move(swap);
+
+		IntPair swap_rhs = rhs_values[r1];
+		rhs_values[r1] = rhs_values[r2];
+		rhs_values[r2] = swap_rhs;
+	}
+
+	void multiply_row(const int r, const double factor)
+	{
+		for (int i = 0; i < landmark_indices.size(); i++)
+		{
+			constraints_matrix[r][i] *= factor;
+		}
+	}
+
+	void add_scalar_multiplie(const int r1, const double scalar, const int r2)
+	{
+		for (int i = 0; i < landmark_indices.size(); i++)
+		{
+			constraints_matrix[r2][i] += constraints_matrix[r1][i] * scalar;
+		}
+
+	}
+
+	void solve()
+	{
+		debug_print();
+		swap_rows(1,2);
+		debug_print();
+	}
+
 	void debug_print()
 	{
 		cout << "Print Matrix ========================\n";
@@ -175,7 +210,7 @@ public:
 
 	vector<string> constraint_header;
 
-	vector<std::vector<double>> constraints_matrix;
+	vector<vector<double>> constraints_matrix;
 	vector<IntPair> rhs_values;
 
 	map<string, int64_t> landmark_indices;
@@ -189,7 +224,7 @@ static void verify_7_2()
 	{
 		LinearSystem linear_system;
 		linear_system.load_constraints("day7_sample");
-
+		linear_system.solve();
 		/*string input_buf;
 		load_inputs_flat("day7", 0, input_buf);
 
