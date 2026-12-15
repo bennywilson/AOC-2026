@@ -81,6 +81,16 @@ struct Vec2
 		return x != op2.x || y != op2.y;
 	}
 
+	bool operator<(const Vec2& op2) const
+	{
+		if (x == op2.x)
+		{
+			return y < op2.y;
+		}
+
+		return x < op2.x;
+	}
+
 	bool valid() const
 	{
 		return x >= 0 && x < g_board_width && y >= 0 && y < g_board_height;
