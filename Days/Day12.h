@@ -253,7 +253,21 @@ static void day_12_1()
 		cout << endl;
 	}
 
+#if 1
+	// These tiles should contin the following routes from the solution route in the example's initial recursive deployment.
+	auto& a = search_map[0][2];		// (0,12) -> (4,12)
+	auto& b = search_map[1][2];		// (5,12) -> (9,12)
+	auto& cc = search_map[2][2];	// (10,12) -> (12,14)
+	auto& d = search_map[2][3];		// (12,15) -> (14,17)
+	auto&e = search_map[3][3];		// (15,17) -> (17, 15)
+	auto&f = search_map[3][2];		// (17,14) -> (19, 12)
+	auto&g = search_map[4][2];		// (20,12) -> (24,12)
+#endif
 
+	// Path finding
+	// for each path with an endpoint on the perimeter
+	//	Find path to all other end points on the perimeter.
+	//	These are the routes for the next recursion.
 #if 1
 	cout << "Ouputting L1 mundane....\n";
 	vector<vector<char>> c;
@@ -291,7 +305,7 @@ static void day_12_1()
 					{
 						if (cur_pos == r.start_pos || cur_pos == r.end_pos)
 						{
-							c[xx][yy] = marker + i;
+						//	c[xx][yy] = marker + i;
 						}
 						i++;
 					}
@@ -315,38 +329,5 @@ static void day_12_1()
 	}
 
 #endif
-	static int breakhere = 0;
-		breakhere++;
-
-//	for (int i = 1; i < 2 /* Num_Recursions*/; i++)
-	{
-	//	for (const auto& r : workshop_map.rooms[-1])
-		{
-		//
-		// 	C
-		//	const string& room_key = r.room_key;
-			//WorkshopRoom& room = workshop_map.rooms[1][room_key];
-//			static vector<Vec2> start_pos;
-	//		start_pos.clear();
-			
-
-
-		}
-	}
 }
 
-
-// Notes
-// Grid length is pow(20, 10)		10,240,000,000,000		// Recursion 8
-// pow(20, 9)						   512,000,000,000		// Recursion 7
-// pow(20, 8)							25,600,000,000		// Recursion 6
-// pow(20, 7)							 1,280,000,000		// Recursion 5
-// pow(20, 6)								64,000,000		// Recursion 4
-// pow(20, 5)								 3,200,000		// Recursion 3
-// pow(20, 4)								   160,000		// Recursion 2
-// pow(20, 3)									 8,000		// Recursion 1
-// pow(20, 2)									   400		// Initial recursive deployment
-// pow(20, 1)										20		// Start size
-// 
-// Manage x,y positions in the massive 10,240,000,000,000x10,240,000,000,000 grid.  (Half size is 5,120,000,000,000)
-// To find out the mundane layout of your area, divide x, y by pow(20, 9) where 20 is the board width/height, and 9 is the previous recursion index
