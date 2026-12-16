@@ -56,6 +56,11 @@ struct Vec2
 		y = idx / g_board_width;
 	}
 
+	void operator+=(const Vec2& op2)
+	{
+		x += op2.x;
+		y += op2.y;
+	}
 	Vec2 operator+(const Vec2& op2) const
 	{
 		return Vec2(x + op2.x, y + op2.y);

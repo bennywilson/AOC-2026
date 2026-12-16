@@ -2,11 +2,11 @@
 
 static const bool debug_map = true;
 
-struct RoomRoutes
+struct RoomRoute
 {
 	Vec2 start_pos;
 	Vec2 end_pos;
-	int64_t path_length;
+	int64_t distance;
 };
 
 struct WorkshopRoom
@@ -15,18 +15,38 @@ struct WorkshopRoom
 	vector<string> tiles;
 	vector<string> mundane_tiles;
 
-	vector<RoomRoutes> routes;
+	vector<RoomRoute> routes;
 
 	int64_t room_length() const { return tiles[0].length(); }
 
-	char get_mundane(const Vec2& v)
+	char get_tile(const Vec2& v) const
 	{
-		if (v.x < 0 || v.x >= (int64_t)mundane_tiles.size() || v.y < 0 || v.y >= (int64_t)mundane_tiles.size())
-		{
-			return '#';
-		}
+		return get_tile(v.x, v.y);
+	}
 
-		return mundane_tiles[v.x][v.y];
+	char get_tile(const int64_t x, const int64_t y)  const
+	{
+		return tiles[y][x];
+	}
+
+	char get_mundane(const Vec2& v) const
+	{
+		return get_mundane(v.x, v.y);
+	}
+
+	char get_mundane(const int64_t x, const int64_t y) const
+	{
+		return mundane_tiles[y][x];
+	}
+
+	bool valid_pos(const Vec2& pos)
+	{
+		return valid_pos(pos.x, pos.y);
+	}
+
+	bool valid_pos(const int64_t x, const int64_t y) const
+	{
+		return x >= 0 && x < (int64_t)mundane_tiles.size() && y >= 0 && y < (int64_t)mundane_tiles.size();
 	}
 
 	void calculate_paths()
@@ -37,6 +57,7 @@ struct WorkshopRoom
 		const Vec2 search_dirs[4] = { Vec2(1, 0), Vec2(-1, 0), Vec2(0, 1), Vec2(0, -1) };
 
 		assert(get_mundane(door_pos[0]) == '.' && get_mundane(door_pos[1]) == '.' && get_mundane(door_pos[2]) == '.' && get_mundane(door_pos[3]) == '.');
+		routes.clear();
 
 		for (int64_t start_idx = 0; start_idx < 4; start_idx++)
 		{
@@ -60,14 +81,20 @@ struct WorkshopRoom
 
 					if (p == door_pos[i] && door_pos[i] != door_pos[start_idx])
 					{
-						cout << "Found route from " << door_pos[start_idx].x << ", " << door_pos[start_idx].y << " to " <<
-							door_pos[i].x << ", " << door_pos[i].y << ": dist = " << d << endl;
+						RoomRoute r;
+						r.start_pos = door_pos[start_idx];
+						r.end_pos = door_pos[i];
+						r.distance = d;
+						routes.push_back(r);
+
+						cout << "Found route from " << r.start_pos.x << ", " << r.start_pos.y << " to " <<
+							r.end_pos.x << ", " << r.end_pos.y << ": dist = " << d << endl;
 					}
 				}
 				for (int i = 0; i < 4; i++)
 				{
 					const Vec2 next_pos = p + search_dirs[i];
-					if (!v.contains(next_pos) && get_mundane(next_pos) != '#')
+					if (!v.contains(next_pos) && valid_pos(next_pos) && get_mundane(next_pos) != '#')
 					{
 						v.insert(p);
 						q.push({next_pos, d + 1}); 
@@ -99,11 +126,12 @@ struct WorkshopRoom
 	}
 };
 
+constexpr int64_t Num_Recursions = 10;
 class WorkshopMap
 {
 public:
 	// Vector ordered by recursion level
-	unordered_map<string, WorkshopRoom> rooms;
+	unordered_map<string, WorkshopRoom> rooms[Num_Recursions];
 };
 
 static void day_12_2()
@@ -155,7 +183,7 @@ static void day_12_1()
 		// Two empty lines
 		getline(input_stream, line);
 
-		WorkshopRoom& room = workshop_map.rooms[room_key];
+		WorkshopRoom& room = workshop_map.rooms[0][room_key];
 		room.key = room_key;
 		room.tiles = move(tiles);
 		room.mundane_tiles = move(mundane_tiles);
@@ -165,11 +193,145 @@ static void day_12_1()
 	}
 
 	cout << "Calculating paths....\n";
-	for (auto& r : workshop_map.rooms)
+	for (auto& r : workshop_map.rooms[0])
 	{
 		r.second.print_room();
 		r.second.calculate_paths();
-	//	break;
+	}
+
+	cout << "Set up search room 1......................\n";
+	const int64_t base_room_len = workshop_map.rooms[0]["T"].room_length();
+	vector<vector<vector<RoomRoute>>> search_map;
+	search_map.resize(base_room_len);
+	for (int i = 0; i < base_room_len; i++)
+	{
+		search_map[i].resize(base_room_len);
+	}
+
+	const WorkshopRoom& starting_room = workshop_map.rooms[0]["T"];
+	for (int64_t y = 0; y < base_room_len; y++)
+	{
+		for (int64_t x = 0; x < base_room_len; x++)
+		{
+			const string room_key(1, starting_room.get_tile(x, y));
+			const WorkshopRoom& cur_room = workshop_map.rooms[0][room_key];
+			cout << room_key << " ";
+
+			const Vec2 start_corner = Vec2(base_room_len * x, base_room_len * y);
+			vector<RoomRoute> routes;
+			for (const auto& route : cur_room.routes)
+			{
+				RoomRoute& new_route = routes.emplace_back();
+				new_route.start_pos = route.start_pos + start_corner;
+				new_route.end_pos += route.end_pos + start_corner;
+			}
+
+			search_map[x][y] = move(routes);
+		}
+		cout << endl;
+	}
+
+	for (int64_t y = 0; y < base_room_len; y++)
+	{
+		for (int64_t x = 0; x < base_room_len; x++)
+		{
+			const string room_key(1, starting_room.get_tile(x, y));
+			const WorkshopRoom& cur_room = workshop_map.rooms[0][room_key];
+			cout << room_key << " ";
+
+			const Vec2 start_corner = Vec2(base_room_len * x, base_room_len * y);
+			vector<RoomRoute> routes;
+			for (const auto& route : cur_room.routes)
+			{
+				RoomRoute& new_route = routes.emplace_back();
+				new_route.start_pos = route.start_pos + start_corner;
+				new_route.end_pos += route.end_pos + start_corner;
+			}
+
+			search_map[x][y] = move(routes);
+		}
+		cout << endl;
+	}
+
+
+#if 1
+	cout << "Ouputting L1 mundane....\n";
+	vector<vector<char>> c;
+	int64_t base_room_len_sqr = base_room_len * base_room_len;
+	c.resize(base_room_len_sqr);
+	for (int i = 0; i < base_room_len_sqr; i++)
+	{
+		c[i].resize(base_room_len_sqr);
+	}
+
+
+	for (int64_t y = 0; y < base_room_len; y++)
+	{
+		for (int64_t x = 0; x < base_room_len; x++)
+		{
+			const string room_key(1, starting_room.get_tile(x, y));
+			const WorkshopRoom& cur_room = workshop_map.rooms[0][room_key];
+
+			int64_t s_x = x * base_room_len;
+			int64_t s_y = y * base_room_len;
+
+			const Vec2 start_corner = Vec2(base_room_len * x, base_room_len * y);
+
+			static char marker = 'A';
+
+			for (int64_t yy = s_y; yy < s_y + base_room_len; yy++)
+			{
+				for (int64_t xx = s_x; xx < s_x + base_room_len; xx++)
+				{
+					c[xx][yy] = cur_room.get_mundane(xx - s_x, yy - s_y);
+					const Vec2 cur_pos(xx - start_corner.x , yy - start_corner.y);
+
+					int i = 0;
+					for (auto& r : cur_room.routes)
+					{
+						if (cur_pos == r.start_pos || cur_pos == r.end_pos)
+						{
+							c[xx][yy] = marker + i;
+						}
+						i++;
+					}
+				}
+			}
+
+			marker += 4;
+			if (marker > 'A' + 20)
+			{
+				marker = 'A';
+			}
+		}
+	}
+	for (int64_t y = 0; y < base_room_len_sqr; y++)
+	{
+		for (int64_t x = 0; x < base_room_len_sqr; x++)
+		{
+			cout << c[x][y];
+		}
+		cout << endl;
+	}
+
+#endif
+	static int breakhere = 0;
+		breakhere++;
+
+//	for (int i = 1; i < 2 /* Num_Recursions*/; i++)
+	{
+	//	for (const auto& r : workshop_map.rooms[-1])
+		{
+		//
+		// 	C
+		//	const string& room_key = r.room_key;
+			//WorkshopRoom& room = workshop_map.rooms[1][room_key];
+//			static vector<Vec2> start_pos;
+	//		start_pos.clear();
+			
+
+
+		}
 	}
 }
 
