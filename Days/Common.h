@@ -76,6 +76,11 @@ struct Vec2
 		return Vec2(op2 * x, op2 * y);
 	}
 
+	Vec2 operator/(const int64_t op2) const
+	{
+		return Vec2(x / op2, y / op2);
+	}
+
 	bool operator==(const Vec2& op2) const
 	{
 		return x == op2.x && y == op2.y;

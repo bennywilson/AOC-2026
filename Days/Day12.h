@@ -87,8 +87,8 @@ struct WorkshopRoom
 						r.distance = d;
 						routes.push_back(r);
 
-						cout << "Found route from " << r.start_pos.x << ", " << r.start_pos.y << " to " <<
-							r.end_pos.x << ", " << r.end_pos.y << ": dist = " << d << endl;
+					//	cout << "Found route from " << r.start_pos.x << ", " << r.start_pos.y << " to " <<
+						//	r.end_pos.x << ", " << r.end_pos.y << ": dist = " << d << endl;
 					}
 				}
 				for (int i = 0; i < 4; i++)
@@ -137,6 +137,162 @@ public:
 static void day_12_2()
 {
 	cout << "Day 12 - 2" << endl;
+}
+
+void search_map_bfs_helper(const Vec2& start, const set<Vec2>& endpoints, WorkshopMap& workshop, const vector<vector<vector<RoomRoute>>>& search_map, vector<Vec2>& end_points)
+{
+	const int64_t base_room_len = workshop.rooms[0]["T"].room_length();
+	const int64_t cur_room_len = base_room_len * base_room_len;
+	queue<pair<Vec2, int64_t>> q;
+	q.push({ start, 0 });
+	set<Vec2> v;
+
+
+	cout << "BFS Search starting from [" << start.x << ", " << start.y << "]. ========================== \n";
+	int num_reached = 0;
+	while (!q.empty())
+	{
+		const pair<Vec2, int64_t> tile = q.front();
+		const Vec2 p = tile.first;
+		const int64_t d = tile.second;
+		q.pop();
+
+		if (p != start && p.x < 0 || p.x >= cur_room_len || p.y < 0 || p.y >= cur_room_len)
+		{
+			end_points.push_back(p);
+			num_reached++;
+			continue;
+		}
+
+		Vec2 previous_level_pos = p / base_room_len;
+		const auto& routes = search_map[previous_level_pos.x][previous_level_pos.y];
+		for (auto &e : routes)
+		{
+			Vec2 new_pos;
+			if (p == e.start_pos)
+			{
+				new_pos = e.end_pos;
+			}
+			else if (p == e.end_pos)
+			{
+				new_pos = e.start_pos;
+			}
+			else
+			{
+				continue;
+			}
+			const int64_t x_mod = new_pos.x % base_room_len;
+			const int64_t y_mod = new_pos.y % base_room_len;
+			if (x_mod == 0)
+			{
+				new_pos.x--;
+			}
+			else if (x_mod == base_room_len - 1)
+			{
+				new_pos.x++;
+			}
+			else if (y_mod == 0)
+			{
+				new_pos.y--;
+			}
+			else if (y_mod == base_room_len - 1)
+			{
+				new_pos.y++;
+			}
+			//for (int i = 0; i < tile.second; i++) cout << " ";
+			cout << "Was at [" << p.x << ", " << p.y << "], pushing [ " << new_pos.x << ", " << new_pos.y << "]\n";
+
+			if (!v.contains(new_pos))
+			{
+				v.insert(new_pos);
+				q.push({new_pos, tile.second + abs(e.start_pos.x - e.end_pos.x) + abs(e.start_pos.y - e.end_pos.y)});
+			}
+		//	cout << "Route [" << p.x << ", " << p.y << "] can reach [" << e.start_pos.x << ", " << e.start_pos.y << "] or [" << e.end_pos.x << ", " << e.end_pos.y << "]\n";
+
+		}
+	}
+
+	cout << "Reached, " << num_reached << endl;
+}
+
+void search_map_bfs(WorkshopMap& workshop, const vector<vector<vector<RoomRoute>>>& search_map, vector<vector<vector<RoomRoute>>>& out_map)
+{
+	const int64_t base_room_len = workshop.rooms[0].size();
+
+	set<Vec2> route_endpoints;
+
+
+	for (int64_t i = 0; i < base_room_len; i++)
+	{
+		const int64_t perimeter[2] = {0, base_room_len - 1};
+
+		for (int j = 0; j < 2; j++)
+		{
+			const auto& route_1 = search_map[perimeter[j]][i];
+			for (const auto& r : route_1)
+			{
+				Vec2 route_start(-1, -1);
+				if (r.end_pos.x == perimeter[j])
+				{
+					route_start = r.end_pos;
+				}
+				if (r.start_pos.x == perimeter[j])
+				{
+					route_start = r.start_pos;
+				}
+
+				if (route_start.x >= 0)
+				{
+					route_endpoints.insert(route_start);
+					cout << "Route starting at " << route_start.x << ", " << route_start.y << endl;
+				}
+			}
+
+			const auto& route_2 = search_map[i][perimeter[j]];
+			for (const auto& r : route_2)
+			{
+				Vec2 route_start(-1, -1);
+				if (r.end_pos.y == perimeter[j])
+				{
+					route_start = r.end_pos;
+				}
+				if (r.start_pos.y == perimeter[j])
+				{
+					route_start = r.start_pos;
+				}
+
+				if (route_start.x >= 0)
+				{
+					route_endpoints.insert(route_start);
+					cout << "Route starting at " << route_start.x << ", " << route_start.y << endl;
+				}
+			}
+		}
+	}
+
+	for (auto& y : out_map)
+	{
+		for (auto& x : y)
+		{
+			x.clear();
+		}
+	}
+
+	for (const auto& start : route_endpoints)
+	{
+		static vector<Vec2> end_points;
+		end_points.clear();
+		search_map_bfs_helper(start, route_endpoints, workshop, search_map, end_points);
+
+		for (const auto& e : end_points)
+		{
+			RoomRoute r;
+			r.start_pos = start;
+			r.end_pos = e;
+			r.distance = 0;
+			out_map[start.x / base_room_len][start.y / base_room_len].push_back(r);
+		}
+	}
 }
 
 static void day_12_1()
@@ -195,17 +351,25 @@ static void day_12_1()
 	cout << "Calculating paths....\n";
 	for (auto& r : workshop_map.rooms[0])
 	{
-		r.second.print_room();
+	//	r.second.print_room();
 		r.second.calculate_paths();
 	}
 
 	cout << "Set up search room 1......................\n";
 	const int64_t base_room_len = workshop_map.rooms[0]["T"].room_length();
-	vector<vector<vector<RoomRoute>>> search_map;
-	search_map.resize(base_room_len);
+	vector<vector<vector<RoomRoute>>> search_map_1;
+	vector<vector<vector<RoomRoute>>> search_map_2;
+
+	search_map_1.resize(base_room_len);
 	for (int i = 0; i < base_room_len; i++)
 	{
-		search_map[i].resize(base_room_len);
+		search_map_1[i].resize(base_room_len);
+	}
+
+	search_map_2.resize(base_room_len);
+	for (int i = 0; i < base_room_len; i++)
+	{
+		search_map_2[i].resize(base_room_len);
 	}
 
 	const WorkshopRoom& starting_room = workshop_map.rooms[0]["T"];
@@ -226,7 +390,7 @@ static void day_12_1()
 				new_route.end_pos += route.end_pos + start_corner;
 			}
 
-			search_map[x][y] = move(routes);
+			search_map_1[x][y] = move(routes);
 		}
 		cout << endl;
 	}
@@ -248,27 +412,36 @@ static void day_12_1()
 				new_route.end_pos += route.end_pos + start_corner;
 			}
 
-			search_map[x][y] = move(routes);
+			search_map_1[x][y] = move(routes);
 		}
 		cout << endl;
 	}
 
 #if 1
-	// These tiles should contin the following routes from the solution route in the example's initial recursive deployment.
-	auto& a = search_map[0][2];		// (0,12) -> (4,12)
-	auto& b = search_map[1][2];		// (5,12) -> (9,12)
-	auto& cc = search_map[2][2];	// (10,12) -> (12,14)
-	auto& d = search_map[2][3];		// (12,15) -> (14,17)
-	auto&e = search_map[3][3];		// (15,17) -> (17, 15)
-	auto&f = search_map[3][2];		// (17,14) -> (19, 12)
-	auto&g = search_map[4][2];		// (20,12) -> (24,12)
+	{
+		// These tiles should contin the following routes from the solution route in the example's initial recursive deployment.
+		auto& a = search_map_1[0][2];		// (0,12) -> (4,12)
+		auto& b = search_map_1[1][2];		// (5,12) -> (9,12)
+		auto& c = search_map_1[2][2];		// (10,12) -> (12,14)
+		auto& d = search_map_1[2][3];		// (12,15) -> (14,17)
+		auto& e = search_map_1[3][3];		// (15,17) -> (17, 15)
+		auto& f = search_map_1[3][2];		// (17,14) -> (19, 12)
+		auto& g = search_map_1[4][2];		// (20,12) -> (24,12)
+	}
 #endif
 
 	// Path finding
 	// for each path with an endpoint on the perimeter
 	//	Find path to all other end points on the perimeter.
+	// 
 	//	These are the routes for the next recursion.
-#if 1
+	{
+		search_map_bfs(workshop_map, search_map_1, search_map_2);
+	}
+
+
+
+#if 0
 	cout << "Ouputting L1 mundane....\n";
 	vector<vector<char>> c;
 	int64_t base_room_len_sqr = base_room_len * base_room_len;
