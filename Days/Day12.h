@@ -133,8 +133,35 @@ struct Workshop
 {
 	unordered_map<string, Room> rooms[Num_Recursions];
 
+	int64_t l0_room_size()
+	{
+		return rooms[0]["T"].room_length;
+	}
 
+	char get_room_key(const int64_t level, const Vec2& pos)
+	{
+		const int64_t l0_dim = l0_room_size();
+		static vector<Vec2> level_pos;
+		level_pos.resize(level + 1);
+		level_pos[0] = Vec2(0, 0);
+		for (int64_t i = 0; i <= level; i++)
+		{
+			level_pos[level - i] = pos / pow_i64(l0_dim, i);
+		}
+
+		string cur_key = "T";
+		for (int64_t i = 0; i < level + 1; i++)
+		{
+			cur_key = rooms[0][cur_key].recursive_map[level_pos[i].y % l0_dim][level_pos[i].x % l0_dim];
+		}
+		return cur_key[0];
+	}
 };
+
+void build_level(const int64_t level, Workshop& workshop)
+{
+
+}
 
 static void day_12_2()
 {
@@ -146,7 +173,6 @@ static void day_12_1()
 	cout << "Day 12 - 1\n\n";
 
 	Workshop workshop;
-	int64_t start_room_width = 0;
 
 	string input_buf;
 	load_inputs_flat("day12", debug_map, input_buf);
@@ -190,9 +216,24 @@ static void day_12_1()
 		room.recursive_map = move(tiles);
 		room.mundane_map = move(mundane_tiles);
 		room.calculate_level0_routes();
-
-		//room.print_room();
 	}
 
+	//cout << "- " << workshop.get_room_key(2, Vec2(1, 0)) << endl;
+	const int64_t debug_level = 3;
+	const int64_t l0_dim = pow_i64(workshop.rooms[0]["T"].room_length, debug_level);
+	for (int64_t y = 0; y < l0_dim; y++)
+	{
+		for (int64_t x = 0; x < l0_dim; x++)
+		{
+			const char key = workshop.get_room_key(debug_level, Vec2(x, y));
+			cout << key;
+		}
+		cout << endl;
+	}
+	//workshop.get_room_key(2, Vec2(15, 12));
+	//workshop.get_room_key(2, Vec2(14, 12));
+	//workshop.get_room_key(2, Vec2(15, 12));
+
+	build_level(0, workshop);
 }
 

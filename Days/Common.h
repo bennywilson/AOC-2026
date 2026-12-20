@@ -193,3 +193,14 @@ bool is_caps(string name)
 	bool is_caps = all_of(name.begin(), name.end(), [](unsigned char c) {return std::isupper(c); });
 	return is_caps;
 }
+
+int64_t pow_i64(const int64_t base, int64_t exp)
+{
+	int64_t ret = 1;
+	while (exp)
+	{
+		ret *= base;
+		exp--;
+	}
+	return ret;
+}
