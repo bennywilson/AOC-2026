@@ -22,7 +22,6 @@
 #include <regex>
 #include <iomanip>
 
-
 using namespace std;
 
 //#define AOC_DEBUG
@@ -38,6 +37,7 @@ int g_board_length = 0;
 	#define AOC_LOG(x) {}
 #endif
 
+typedef int64_t i64;
 
 struct Vec2
 {
@@ -81,6 +81,11 @@ struct Vec2
 		return Vec2(x / op2, y / op2);
 	}
 
+	Vec2 operator%(const int64_t op2) const
+	{
+		return Vec2(x % op2, y % op2);
+	}
+
 	bool operator==(const Vec2& op2) const
 	{
 		return x == op2.x && y == op2.y;
@@ -89,6 +94,12 @@ struct Vec2
 	bool operator!=(const Vec2& op2) const
 	{
 		return x != op2.x || y != op2.y;
+	}
+
+	void operator-=(const Vec2& op2)
+	{
+		x -= op2.x;
+		y -= op2.y;
 	}
 
 	bool operator<(const Vec2& op2) const
@@ -121,6 +132,14 @@ struct Vec2
 	int64_t x;
 	int64_t y;
 };
+
+typedef Vec2 v2;
+
+std::ostream& operator<<(std::ostream& s, const Vec2& p)
+{
+	s << "[" << p.x << ", " << p.y << "]";
+	return s;
+}
 
 void load_inputs_flat(const std::string& input_file, bool load_sample, std::string& output)
 {

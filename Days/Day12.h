@@ -6,7 +6,7 @@ struct Route
 {
 	Vec2 start;
 	Vec2 end;
-	int64_t dist;
+	int64_t dist = 0;
 
 	bool operator==(const Route& r) const {
 		return std::tie(start.x, start.y, end.x, end.y, dist)
@@ -15,6 +15,24 @@ struct Route
 	bool operator<(const Route& r) const {
 		return std::tie(start.x, start.y, end.x, end.y, dist)
 			< std::tie(r.start.x, r.start.y, r.end.x, r.end.y, r.dist);
+	}
+
+	Route()
+	{
+	}
+
+	Route(const Vec2& s, const Vec2& e)
+	{
+		if (s < e)
+		{
+			start = s;
+			end = e;
+		}
+		else
+		{
+			start = e;
+			end = s;
+		}
 	}
 };
 
@@ -74,9 +92,7 @@ struct Room
 					const Vec2 dst_pos = door[dst];
 					if (p == dst_pos && dst_pos != src_pos)
 					{
-						Route r;
-						r.start = src_pos;
-						r.end = dst_pos;
+						Route r(src_pos, dst_pos);
 						r.dist = d;
 						routes.insert(r);
 					}
@@ -94,7 +110,7 @@ struct Room
 			}
 		}
 
-#if 1
+#if 0
 		cout << "Printing room " << name << " =============\n";
 		print_room(false, true);
 		cout << "Routes:\n";
@@ -138,7 +154,7 @@ struct Workshop
 		return rooms[0]["T"].room_length;
 	}
 
-	char get_room_key(const int64_t level, const Vec2& pos)
+	string get_room_key(const string& key, const int64_t level, const Vec2& pos)
 	{
 		const int64_t l0_dim = l0_room_size();
 		static vector<Vec2> level_pos;
@@ -149,19 +165,186 @@ struct Workshop
 			level_pos[level - i] = pos / pow_i64(l0_dim, i);
 		}
 
-		string cur_key = "T";
+		string cur_key = key;
 		for (int64_t i = 0; i < level + 1; i++)
 		{
 			cur_key = rooms[0][cur_key].recursive_map[level_pos[i].y % l0_dim][level_pos[i].x % l0_dim];
 		}
-		return cur_key[0];
+		return string(1, cur_key[0]);
 	}
+
+	void search_map(const Vec2& start_pos, const string start_key, const i64 level, set<Route>& routes)
+	{
+		/*
+*
+	Room "T"_____
+	92tt9	##.##
+	2929t	##..#
+	TTt2T	..#..
+	ttt29	#...#
+	99t9t	##.##
+* */
+
+		const string room_key = get_room_key(start_key, level, start_pos);
+		cout << "*** Seach map.  room_key == " << room_key << ".  Start pos = " << start_pos << "****\n";
+		if (rooms[level][room_key].routes.size() == 0)
+		{
+			cout <<	"	No routes " << endl;
+			return;
+		}
+
+		string tab;
+
+
+		const i64 small_dim = rooms[level]["T"].room_length;
+		const i64 base_dim = rooms[0]["T"].room_length;
+		const i64 big_dim = base_dim * small_dim;
+
+
+		queue<pair<Vec2, int64_t>> q;
+		const auto& start_room = rooms[level][room_key];
+
+		q.push({ start_pos * base_dim + start_room.routes.begin()->start, 0 });
+		set<Vec2> v;
+
+	//	cout << "BFS Search starting from [" << start.x << ", " << start.y << "]. ========================== \n";
+		int num_reached = 0;
+		while (!q.empty())
+		{
+			auto [p, d] = q.front();
+			q.pop();
+			cout << tab << "Now at " << p << endl;
+			tab += "   ";
+
+			if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
+			{
+				assert(p.x >= -1 && p.x <= big_dim && p.y >= -1 && p.y <= big_dim);
+				if (p.x < 0)
+				{
+					p.x = 0;
+				}
+				if (p.x == big_dim)
+				{
+					p.x = big_dim;
+				}
+				if (p.y < 0)
+				{
+					p.y = 0;
+				}
+				else if (p.y == big_dim)
+				{
+					p.y = big_dim;
+				}
+				Route r(start_pos, p);
+				routes.insert(r);
+				tab.resize(tab.size() - 3);
+				num_reached++;
+				continue;
+			}
+			
+			const string key = get_room_key(room_key, level, p / small_dim);
+			if (rooms[level][key].routes.size() == 0)
+			{
+				cout << tab << "No routes" << endl;
+				continue;
+			}
+			for (const auto& r : rooms[level][key].routes)
+			{
+				const v2 corner = p - p % small_dim;
+
+				const v2 r_start = r.start + corner;
+				const v2 r_end = r.end + corner;
+
+				cout << tab << "Route from " << r_start << " to " << r_end;
+				v2 final_pos;
+				if (r_start == p)
+				{
+					final_pos = r_end;
+				}
+				else if (r_end == p)
+				{
+					final_pos = r_start;
+				}
+				else
+				{
+					cout << endl;
+					continue;
+				}
+
+				if (!v.contains(final_pos))
+				{
+					v.insert(final_pos);
+					v2 local_pos = final_pos % base_dim;
+					if (local_pos.x == 0)
+					{
+						final_pos -= v2(1, 0);
+					}	
+					else if (local_pos.x == base_dim - 1)
+					{
+						final_pos += v2(1, 0);
+					}
+					else if (local_pos.y == 0)
+					{
+						final_pos -= v2(0, 1);
+					}
+					else if (local_pos.y == base_dim - 1)
+					{
+						final_pos += v2(0, 1);
+					}
+					else
+					{
+						assert(false);
+					}
+					v.insert(final_pos);
+					cout << tab << ". Going to " << final_pos << endl;
+					q.push({final_pos, 0});
+				}
+			}
+		}
+	}
+
+	void build_level_paths()
+	{
+		// Create room maps for the next level
+		const i64 pre_l = 0;
+		const i64 cur_l = 1;
+
+		const i64 base_dim = rooms[0]["T"].room_length;
+		const i64 small_dim = rooms[pre_l]["T"].room_length;
+		const i64 big_dim = small_dim * base_dim;
+		rooms[cur_l]["T"].room_length = big_dim;
+
+		// Iterate over previous keys and generate bigger versions
+		for (auto& [pre_room_key, pre_room] : rooms[pre_l])
+		{
+			if (pre_room_key != "T")	// <-- testing only
+			{
+				continue;
+			}
+
+			//cout << "Key is " << pre_room_key << endl;
+
+			// Walk entry points
+			for (int64_t y = 0; y < small_dim; y++)
+			{
+				const Vec2 start_pos(0, y);
+				set<Route> routes;
+				//const string small_key = get_room_key(pre_room_key, pre_l, Vec2(0, y));
+				search_map(start_pos, pre_room_key, pre_l, routes);
+
+				cout << "# routes found " << routes.size() << endl;
+				set<Vec2> v;
+			}
+
+			// cout << endl << endl;
+			//size_t src_idx = 0;
+			
+
+			//const string& cur_key = key.first;
+		}
+	}
+
 };
-
-void build_level(const int64_t level, Workshop& workshop)
-{
-
-}
 
 static void day_12_2()
 {
@@ -219,21 +402,23 @@ static void day_12_1()
 	}
 
 	//cout << "- " << workshop.get_room_key(2, Vec2(1, 0)) << endl;
+	workshop.build_level_paths();
+//	const char key = workshop.get_room_key("T", 0, Vec2(0, 0));
+//	cout << "Key at 0, 0 == " << key << endl;
+
+#if 0
 	const int64_t debug_level = 3;
 	const int64_t l0_dim = pow_i64(workshop.rooms[0]["T"].room_length, debug_level);
 	for (int64_t y = 0; y < l0_dim; y++)
 	{
 		for (int64_t x = 0; x < l0_dim; x++)
 		{
-			const char key = workshop.get_room_key(debug_level, Vec2(x, y));
+			const char key = workshop.get_room_key("T", debug_level, Vec2(x, y));
 			cout << key;
 		}
 		cout << endl;
 	}
-	//workshop.get_room_key(2, Vec2(15, 12));
-	//workshop.get_room_key(2, Vec2(14, 12));
-	//workshop.get_room_key(2, Vec2(15, 12));
-
-	build_level(0, workshop);
+#endif
+	//build_level(0, workshop);
 }
 

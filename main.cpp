@@ -15,8 +15,6 @@
 #include "Days/Day12.h"
 #include "Days/eigen_tests.h"
 
-using namespace std;
-
 int main()
 {
 	//day_1_1();
