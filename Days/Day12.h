@@ -175,25 +175,24 @@ struct Workshop
 
 	void search_map(const Vec2& start_pos, const string start_key, const i64 level, set<Route>& routes)
 	{
-		/*
-*
-	Room "T"_____
-	92tt9	##.##
-	2929t	##..#
-	TTt2T	..#..
-	ttt29	#...#
-	99t9t	##.##
-* */
+//#define SEARCH_DUMP
+#ifdef SEARCH_DUMP
+#define SEARCH_LOG(x) { cout << tab << x << endl; }
+#else
+#define SEARCH_LOG(x) { }
+#endif
+
+
+		string tab;
 
 		const string room_key = get_room_key(start_key, level, start_pos);
-		cout << "*** Seach map.  room_key == " << room_key << ".  Start pos = " << start_pos << "****\n";
+		SEARCH_LOG("*** Seach map.  room_key == " << room_key << ".  Start pos = " << start_pos << "****");
 		if (rooms[level][room_key].routes.size() == 0)
 		{
-			cout <<	"	No routes " << endl;
+			SEARCH_LOG("XXX - No routes ");
 			return;
 		}
 
-		string tab;
 
 
 		const i64 small_dim = rooms[level]["T"].room_length;
@@ -202,10 +201,21 @@ struct Workshop
 
 
 		queue<pair<Vec2, int64_t>> q;
+		set<Vec2> v;
 		const auto& start_room = rooms[level][room_key];
 
-		q.push({ start_pos * base_dim + start_room.routes.begin()->start, 0 });
-		set<Vec2> v;
+		for (auto& r : start_room.routes)
+		{
+			const v2 route_start = start_pos * base_dim + r.start;
+
+			if (route_start.x == 0 || route_start.x == big_dim -1 || route_start.y == 0 || route_start.y == big_dim - 1)
+			{
+				SEARCH_LOG("[] Pushing " << route_start);
+				q.push({ route_start, 0 });
+				v.insert(route_start);
+			}
+		}
+
 
 	//	cout << "BFS Search starting from [" << start.x << ", " << start.y << "]. ========================== \n";
 		int num_reached = 0;
@@ -213,7 +223,12 @@ struct Workshop
 		{
 			auto [p, d] = q.front();
 			q.pop();
-			cout << tab << "Now at " << p << endl;
+
+#ifdef SEARCH_DUMP
+			tab.clear();
+			for (int i = 0; i < d; i++) tab += " ";
+#endif
+			SEARCH_LOG("Now at " << p);
 			tab += "   ";
 
 			if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
@@ -236,16 +251,17 @@ struct Workshop
 					p.y = big_dim;
 				}
 				Route r(start_pos, p);
+				r.dist = d - 1;
 				routes.insert(r);
-				tab.resize(tab.size() - 3);
 				num_reached++;
+				SEARCH_LOG("Route found *****************************");
 				continue;
 			}
 			
 			const string key = get_room_key(room_key, level, p / small_dim);
 			if (rooms[level][key].routes.size() == 0)
 			{
-				cout << tab << "No routes" << endl;
+				SEARCH_LOG("No routes");
 				continue;
 			}
 			for (const auto& r : rooms[level][key].routes)
@@ -255,7 +271,7 @@ struct Workshop
 				const v2 r_start = r.start + corner;
 				const v2 r_end = r.end + corner;
 
-				cout << tab << "Route from " << r_start << " to " << r_end;
+				SEARCH_LOG("Route from " << r_start << " to " << r_end);
 				v2 final_pos;
 				if (r_start == p)
 				{
@@ -267,7 +283,7 @@ struct Workshop
 				}
 				else
 				{
-					cout << endl;
+					SEARCH_LOG("");
 					continue;
 				}
 
@@ -296,8 +312,8 @@ struct Workshop
 						assert(false);
 					}
 					v.insert(final_pos);
-					cout << tab << ". Going to " << final_pos << endl;
-					q.push({final_pos, 0});
+					SEARCH_LOG("-> Going to " << final_pos);
+					q.push({final_pos, d + r.dist + 1});
 				}
 			}
 		}
@@ -322,8 +338,6 @@ struct Workshop
 				continue;
 			}
 
-			//cout << "Key is " << pre_room_key << endl;
-
 			// Walk entry points
 			for (int64_t y = 0; y < small_dim; y++)
 			{
@@ -332,7 +346,16 @@ struct Workshop
 				//const string small_key = get_room_key(pre_room_key, pre_l, Vec2(0, y));
 				search_map(start_pos, pre_room_key, pre_l, routes);
 
-				cout << "# routes found " << routes.size() << endl;
+				if (routes.size() > 0)
+				{
+					const string start_key = get_room_key(pre_room_key, pre_l, start_pos);
+					cout << "Key [" << start_key << "].  # routes found " << routes.size() << ".  Dist =  " << routes.begin()->dist << endl;
+				}
+				else
+				{
+					const string start_key = get_room_key(pre_room_key, pre_l, start_pos);
+					cout << "Key [" << start_key << "].  No routes found." << endl;
+				}
 				set<Vec2> v;
 			}
 

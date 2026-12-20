@@ -47,7 +47,7 @@ int main()
 	//day_11_1();
 
 	day_12_1();
-	day_12_2();
+	//day_12_2();
 	
 	static char a = getchar();
 
