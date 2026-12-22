@@ -23,7 +23,7 @@ struct Route
 
 	Route(const Vec2& s, const Vec2& e)
 	{
-		if (s < e)
+		if (1)//s < e)
 		{
 			start = s;
 			end = e;
@@ -82,6 +82,11 @@ struct Room
 				const int64_t d = tile.second;
 				q.pop();
 
+				if (p.x == 1 && p.y == 3)
+				{
+					static int breakhere = 0;
+					breakhere++;
+				}
 				for (int dst = 0; dst < 4; dst++)
 				{
 					if (src >= dst)
@@ -103,14 +108,16 @@ struct Room
 					const Vec2 next = p + search_dirs[i];
 					if (!v.contains(next) && valid_pos(next) && mundane_map[next.y][next.x] != '#')
 					{
-						v.insert(p);
+						v.insert(next);
 						q.push({ next, d + 1 });
 					}
 				}
 			}
 		}
 
-#if 0
+		print_room(false, true);
+
+#if 1
 		cout << "Printing room " << name << " =============\n";
 		print_room(false, true);
 		cout << "Routes:\n";
@@ -154,7 +161,7 @@ struct Workshop
 		return rooms[0]["T"].room_length;
 	}
 
-	string get_room_key(const string& key, const int64_t level, const Vec2& pos)
+	string get_room_at_level(const string& l0_key, const int64_t level, const Vec2& pos)
 	{
 		const int64_t l0_dim = l0_room_size();
 		static vector<Vec2> level_pos;
@@ -165,155 +172,239 @@ struct Workshop
 			level_pos[level - i] = pos / pow_i64(l0_dim, i);
 		}
 
-		string cur_key = key;
+		string cur_key = l0_key;
 		for (int64_t i = 0; i < level + 1; i++)
 		{
-			cur_key = rooms[0][cur_key].recursive_map[level_pos[i].y % l0_dim][level_pos[i].x % l0_dim];
+			v2 next_pos(level_pos[i].x % l0_dim, level_pos[i].y % l0_dim);
+
+			cur_key = rooms[0][cur_key].recursive_map[next_pos.y][next_pos.x];
 		}
 		return string(1, cur_key[0]);
 	}
 
-	void search_map(const Vec2& start_pos, const string start_key, const i64 level, set<Route>& routes)
+	void search_map(const Vec2& small_start_pos, const string base_key, const i64 small_level, set<Route>& routes, const bool reset)
 	{
-//#define SEARCH_DUMP
-#ifdef SEARCH_DUMP
-#define SEARCH_LOG(x) { cout << tab << x << endl; }
-#else
-#define SEARCH_LOG(x) { }
-#endif
-
+#define SEARCH_LOG(x) { if (debug_on) cout << tab << x << endl; }
 
 		string tab;
 
-		const string room_key = get_room_key(start_key, level, start_pos);
-		SEARCH_LOG("*** Seach map.  room_key == " << room_key << ".  Start pos = " << start_pos << "****");
-		if (rooms[level][room_key].routes.size() == 0)
+		const string small_key = get_room_at_level(base_key, small_level, small_start_pos);
+		bool debug_on = true;
+
+
+		SEARCH_LOG("*** Seach map.  Small Key == " << small_key << ".  Small start pos = " << small_start_pos << "****");
+		if (rooms[small_level][small_key].routes.size() == 0)
 		{
 			SEARCH_LOG("XXX - No routes ");
 			return;
 		}
 
-
-
-		const i64 small_dim = rooms[level]["T"].room_length;
+		const i64 big_level = small_level + 1;
+		const i64 small_dim = rooms[small_level]["T"].room_length;
 		const i64 base_dim = rooms[0]["T"].room_length;
-		const i64 big_dim = base_dim * small_dim;
+		const i64 big_dim = small_dim * base_dim;
+		const i64 maze_dim = big_dim * small_dim;
 
+		const auto& small_room = rooms[small_level][small_key];
 
-		queue<pair<Vec2, int64_t>> q;
-		set<Vec2> v;
-		const auto& start_room = rooms[level][room_key];
-
-		for (auto& r : start_room.routes)
+		set<v2> starts;
+		for (auto& r : small_room.routes)
 		{
-			const v2 route_start = start_pos * base_dim + r.start;
+			const v2 route_start = small_start_pos * base_dim + r.start;
+			const v2 route_end = small_start_pos * base_dim + r.end;
 
 			if (route_start.x == 0 || route_start.x == big_dim -1 || route_start.y == 0 || route_start.y == big_dim - 1)
 			{
-				SEARCH_LOG("[] Pushing " << route_start);
-				q.push({ route_start, 0 });
-				v.insert(route_start);
+				starts.insert(route_start);
+			}
+			else if (route_end.x == 0 || route_end.x == big_dim - 1 || route_end.y == 0 || route_end.y == big_dim - 1)
+			{
+				starts.insert(route_end);
 			}
 		}
 
-
-	//	cout << "BFS Search starting from [" << start.x << ", " << start.y << "]. ========================== \n";
-		int num_reached = 0;
-		while (!q.empty())
+		for (const auto& s : starts)
 		{
-			auto [p, d] = q.front();
-			q.pop();
+			SEARCH_LOG("[] Pushing " << s);
+		}
 
-#ifdef SEARCH_DUMP
-			tab.clear();
-			for (int i = 0; i < d; i++) tab += " ";
-#endif
-			SEARCH_LOG("Now at " << p);
-			tab += "   ";
-
-			if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
+		/*
+		
+			[ 0, 12]
+			[ 5, 12]
+			[10, 12]
+			[12, 15]
+		* */
+	//	cout << "BFS Search starting from [" << start.x << ", " << start.y << "]. ========================== \n";
+		for (const auto start : starts)
+		{
+			int num_reached = 0;
+			set<Vec2> v;
+			queue<pair<Vec2, int64_t>> q;
+			q.push({start, 0});
+			v.insert(start);
+			if (start.x == 12 && start.y == 0)
 			{
-				assert(p.x >= -1 && p.x <= big_dim && p.y >= -1 && p.y <= big_dim);
-				if (p.x < 0)
-				{
-					p.x = 0;
-				}
-				if (p.x == big_dim)
-				{
-					p.x = big_dim;
-				}
-				if (p.y < 0)
-				{
-					p.y = 0;
-				}
-				else if (p.y == big_dim)
-				{
-					p.y = big_dim;
-				}
-				Route r(start_pos, p);
-				r.dist = d - 1;
-				routes.insert(r);
-				num_reached++;
-				SEARCH_LOG("Route found *****************************");
-				continue;
+				static int breakhere = 0;
+				breakhere++;
+			//	debug_on = true;
 			}
-			
-			const string key = get_room_key(room_key, level, p / small_dim);
-			if (rooms[level][key].routes.size() == 0)
+			while (!q.empty())
 			{
-				SEARCH_LOG("No routes");
-				continue;
-			}
-			for (const auto& r : rooms[level][key].routes)
-			{
-				const v2 corner = p - p % small_dim;
+				auto [p, d] = q.front();
+				q.pop();
 
-				const v2 r_start = r.start + corner;
-				const v2 r_end = r.end + corner;
+	#ifdef SEARCH_DUMP
+				tab.clear();
+				for (int i = 0; i < d / small_dim; i++) tab += " ";
+	#endif
+				SEARCH_LOG("Now at " << p << "Small room = " << get_room_at_level(small_key, small_level, p/small_dim));
+				tab += "   ";
 
-				SEARCH_LOG("Route from " << r_start << " to " << r_end);
-				v2 final_pos;
-				if (r_start == p)
+				if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
 				{
-					final_pos = r_end;
-				}
-				else if (r_end == p)
-				{
-					final_pos = r_start;
-				}
-				else
-				{
-					SEARCH_LOG("");
+					assert(p.x >= -1 && p.x <= big_dim && p.y >= -1 && p.y <= big_dim);
+					if (p.x < 0)
+					{
+						p.x = 0;
+					}
+					if (p.x == big_dim)
+					{
+						p.x = big_dim - 1;
+					}
+					if (p.y < 0)
+					{
+						p.y = 0;
+					}
+					else if (p.y == big_dim)
+					{
+						p.y = big_dim -1;
+					}
+					Route r(start, p);
+					r.dist = d - 1;
+					routes.insert(r);
+					num_reached++;
+					if (start.x == 0 && start.y == 1)
+					{
+						static int breakhere = 0;
+						breakhere++;
+
+					}
+					SEARCH_LOG("+++++++++++++ Route found from " << start << " to " << p << " dist = " << r.dist);
 					continue;
 				}
-
-				if (!v.contains(final_pos))
+			
+				const string key = get_room_at_level(small_key, small_level, p/small_dim);
+				if (rooms[small_level][key].routes.size() == 0)
 				{
-					v.insert(final_pos);
-					v2 local_pos = final_pos % base_dim;
-					if (local_pos.x == 0)
+					SEARCH_LOG("No routes");
+					continue;
+				}
+				for (const auto& r : rooms[small_level][key].routes)
+				{
+					if (small_level == 1)
 					{
-						final_pos -= v2(1, 0);
-					}	
-					else if (local_pos.x == base_dim - 1)
-					{
-						final_pos += v2(1, 0);
+						static int breakhere = 0;
+						breakhere++;
 					}
-					else if (local_pos.y == 0)
+					const v2 corner = p - p % small_dim;
+
+					const v2 r_start = r.start + corner;
+					const v2 r_end = r.end + corner;
+
+					SEARCH_LOG("Route from " << r_start << " to " << r_end);
+					v2 final_pos;
+
+
+					if (p != r_start && p != r_end)
 					{
-						final_pos -= v2(0, 1);
+						continue;
 					}
-					else if (local_pos.y == base_dim - 1)
+					final_pos = r_end;
+					if (final_pos.x == 19 && final_pos.y == 7)
 					{
-						final_pos += v2(0, 1);
+												const string thang = get_room_at_level(base_key, small_level, p/ small_dim);
+						static int breakhere = 0;
+						breakhere++;
 					}
-					else
+					if (!v.contains(final_pos))
 					{
-						assert(false);
+						v.insert(final_pos);
+						v2 local_pos = final_pos % base_dim;
+						if (local_pos.x == 0)
+						{
+							final_pos -= v2(1, 0);
+						}	
+						else if (local_pos.x == base_dim - 1)
+						{
+							final_pos += v2(1, 0);
+						}
+						else if (local_pos.y == 0)
+						{
+							final_pos -= v2(0, 1);
+						}
+						else if (local_pos.y == base_dim - 1)
+						{
+							final_pos += v2(0, 1);
+						}
+						else
+						{
+							assert(false);
+						}
+						v.insert(final_pos);
+
+						SEARCH_LOG("-> Going to " << final_pos << " ummm " << final_pos % base_dim);
+
+						if (final_pos.x == 14 && final_pos.y == 17)
+						{
+							static int breakhere = 0;
+							breakhere++;
+						}
+						q.push({final_pos, d + r.dist + 1});
 					}
-					v.insert(final_pos);
-					SEARCH_LOG("-> Going to " << final_pos);
-					q.push({final_pos, d + r.dist + 1});
+
+					final_pos = r_start;
+					if (final_pos.x == 14 && final_pos.y == 17)
+					{
+						static int breakhere = 0;
+						breakhere++;
+					}
+					if (!v.contains(final_pos))
+					{
+						v.insert(final_pos);
+						v2 local_pos = final_pos % base_dim;
+						if (local_pos.x == 0)
+						{
+							final_pos -= v2(1, 0);
+						}
+						else if (local_pos.x == base_dim - 1)
+						{
+							final_pos += v2(1, 0);
+						}
+						else if (local_pos.y == 0)
+						{
+							final_pos -= v2(0, 1);
+						}
+						else if (local_pos.y == base_dim - 1)
+						{
+							final_pos += v2(0, 1);
+						}
+						else
+						{
+							assert(false);
+						}
+						v.insert(final_pos);
+
+						SEARCH_LOG("-> Going to " << final_pos << " ummm " << final_pos % base_dim);
+
+
+						if (final_pos.x == 14 && final_pos.y == 17)
+						{
+							static int breakhere = 0;
+							breakhere++;
+						}
+						q.push({ final_pos, d + r.dist + 1 });
+					}
 				}
 			}
 		}
@@ -322,53 +413,81 @@ struct Workshop
 	void build_level_paths()
 	{
 		// Create room maps for the next level
-		const i64 pre_l = 0;
-		const i64 cur_l = 1;
-
-		const i64 base_dim = rooms[0]["T"].room_length;
-		const i64 small_dim = rooms[pre_l]["T"].room_length;
-		const i64 big_dim = small_dim * base_dim;
-		rooms[cur_l]["T"].room_length = big_dim;
-
-		// Iterate over previous keys and generate bigger versions
-		for (auto& [pre_room_key, pre_room] : rooms[pre_l])
+		for (int i = 0; i < 1; i++)//Num_Recursions - 1; i++)
 		{
-			if (pre_room_key != "T")	// <-- testing only
-			{
-				continue;
-			}
+			const i64 pre_l = i;
+			const i64 cur_l = i + 1;
 
-			// Walk entry points
-			for (int64_t y = 0; y < small_dim; y++)
+			const i64 base_dim = rooms[0]["T"].room_length;
+			const i64 small_dim = rooms[pre_l]["T"].room_length;
+			const i64 big_dim = small_dim * base_dim;
+
+
+			cout << "Recursion = " << i << endl;
+			// Iterate over previous keys and generate bigger versions
+			for (auto& [pre_room_key, pre_room] : rooms[pre_l])
 			{
-				const Vec2 start_pos(0, y);
+				cout << "	Key = " << pre_room_key << endl;
+				v.clear();
+
+				rooms[cur_l][pre_room_key].room_length = big_dim;
+
+				if (pre_room_key != "T")	// <-- testing only
+				{
+					continue;
+				}
+
 				set<Route> routes;
-				//const string small_key = get_room_key(pre_room_key, pre_l, Vec2(0, y));
-				search_map(start_pos, pre_room_key, pre_l, routes);
+				// Walk entry points
+				for (int64_t y = 0; y < small_dim; y++)
+				{
+					const Vec2 small_start_pos(0, y);
+					search_map(small_start_pos, pre_room_key, pre_l, routes, y == 0);
+				}
+
+				// Walk entry points
+				for (int64_t y = 0; y < small_dim; y++)
+				{
+					const Vec2 small_start_pos(small_dim - 1, y);
+					search_map(small_start_pos, pre_room_key, pre_l, routes, false);
+				}
+
+				for (int64_t x = 0; x < small_dim; x++)
+				{
+					const Vec2 small_start_pos(x, 0);
+					search_map(small_start_pos, pre_room_key, pre_l, routes, false);
+				}
+
+				for (int64_t x = 0; x < small_dim; x++)
+				{
+					const Vec2 small_start_pos(x, small_dim - 1);
+					search_map(small_start_pos, pre_room_key, pre_l, routes, false);
+				}
+
+				if (pre_room_key[0] == 'T')
+				{
+					cout << "# routes = " << routes.size() << endl;
+				}
 
 				if (routes.size() > 0)
 				{
-					const string start_key = get_room_key(pre_room_key, pre_l, start_pos);
-					cout << "Key [" << start_key << "].  # routes found " << routes.size() << ".  Dist =  " << routes.begin()->dist << endl;
+					rooms[i + 1][pre_room_key].routes = move(routes);
 				}
-				else
-				{
-					const string start_key = get_room_key(pre_room_key, pre_l, start_pos);
-					cout << "Key [" << start_key << "].  No routes found." << endl;
-				}
-				set<Vec2> v;
 			}
-
-			// cout << endl << endl;
-			//size_t src_idx = 0;
-			
-
-			//const string& cur_key = key.first;
 		}
+
+		cout << "Done!" << endl;
 	}
-
 };
+/*
+[12, 0]
+[15, 2]
+[17, 5]
+[20, 7]
+[22, 10]
+[25, 12]
 
+*/
 static void day_12_2()
 {
 	cout << "Day 12 - 2" << endl;
@@ -424,19 +543,18 @@ static void day_12_1()
 		room.calculate_level0_routes();
 	}
 
-	//cout << "- " << workshop.get_room_key(2, Vec2(1, 0)) << endl;
+	//cout << workshop.get_room_key("T", 1, Vec2(0, 3)) << endl;
+
 	workshop.build_level_paths();
-//	const char key = workshop.get_room_key("T", 0, Vec2(0, 0));
-//	cout << "Key at 0, 0 == " << key << endl;
 
 #if 0
-	const int64_t debug_level = 3;
+	const int64_t debug_level = 2;
 	const int64_t l0_dim = pow_i64(workshop.rooms[0]["T"].room_length, debug_level);
 	for (int64_t y = 0; y < l0_dim; y++)
 	{
 		for (int64_t x = 0; x < l0_dim; x++)
 		{
-			const char key = workshop.get_room_key("T", debug_level, Vec2(x, y));
+			const string key = workshop.get_room_key("T", debug_level, Vec2(x, y));
 			cout << key;
 		}
 		cout << endl;
