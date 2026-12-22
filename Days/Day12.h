@@ -23,7 +23,8 @@ struct Route
 
 	Route(const Vec2& s, const Vec2& e)
 	{
-		if (1)//s < e)
+		// Sort routes to eliminate duplicates in sets.  Ex: (0, 12) -> (24, 12) == (24, 12) -> (0, 12)
+		if (s < e)
 		{
 			start = s;
 			end = e;
@@ -189,7 +190,7 @@ struct Workshop
 		string tab;
 
 		const string small_key = get_room_at_level(base_key, small_level, small_start_pos);
-		bool debug_on = true;
+		bool debug_on = false;
 
 
 		SEARCH_LOG("*** Seach map.  Small Key == " << small_key << ".  Small start pos = " << small_start_pos << "****");
@@ -247,7 +248,7 @@ struct Workshop
 			{
 				static int breakhere = 0;
 				breakhere++;
-			//	debug_on = true;
+				debug_on = true;
 			}
 			while (!q.empty())
 			{
@@ -258,7 +259,7 @@ struct Workshop
 				tab.clear();
 				for (int i = 0; i < d / small_dim; i++) tab += " ";
 	#endif
-				SEARCH_LOG("Now at " << p << "Small room = " << get_room_at_level(small_key, small_level, p/small_dim));
+				SEARCH_LOG("Now at " << p << "Small room = " << get_room_at_level(base_key, small_level, p/small_dim));
 				tab += "   ";
 
 				if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
@@ -294,7 +295,7 @@ struct Workshop
 					continue;
 				}
 			
-				const string key = get_room_at_level(small_key, small_level, p/small_dim);
+				const string key = get_room_at_level(base_key, small_level, p/small_dim);
 				if (rooms[small_level][key].routes.size() == 0)
 				{
 					SEARCH_LOG("No routes");
