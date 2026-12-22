@@ -1,4 +1,5 @@
 #include "Common.h"
+#include <chrono>
 
 static const bool debug_map = true;
 
@@ -206,11 +207,13 @@ struct Workshop
 
 		const auto& small_room = rooms[small_level][small_key];
 
-		set<v2> starts;
+		static set<v2> starts;
+		starts.clear();
+		const v2 cornerish = small_start_pos * base_dim;
 		for (auto& r : small_room.routes)
 		{
-			const v2 route_start = small_start_pos * base_dim + r.start;
-			const v2 route_end = small_start_pos * base_dim + r.end;
+			const v2 route_start = cornerish + r.start;
+			const v2 route_end = cornerish + r.end;
 
 			if (route_start.x == 0 || route_start.x == maze_dim -1 || route_start.y == 0 || route_start.y == maze_dim - 1)
 			{
@@ -243,19 +246,10 @@ struct Workshop
 
 
 				SEARCH_LOG("Now at " << p << ". Small room = ***[" << get_room_at_level(base_key, small_level, p/base_dim) << "]***");
-				if (p == v2(0, 12))
-				{
-					static int breakhere = 0;
-					breakhere++;
-					get_room_at_level(base_key, small_level, p / base_dim);
-				}
 
-				tab += "   ";
-				if (p == v2(5,17))
-				{
-					static int breakhere = 0;
-					breakhere++;
-				}
+
+				//tab += "   ";
+
 				if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
 				{
 //					assert(p.x >= -1 && p.x <= big_dim && p.y >= -1 && p.y <= big_dim);
@@ -341,9 +335,14 @@ struct Workshop
 
 	void build_level_paths()
 	{
+		using Clock = std::chrono::steady_clock;
+		const auto total_start = Clock::now();
+
 		// Create room maps for the next level
-		for (int i = 0; i < Num_Recursions - 1; i++)
+		for (int i = 0; i < Num_Recursions; i++)
 		{
+			const auto level_start = Clock::now();
+
 			const i64 pre_l = i;
 			const i64 cur_l = i + 1;
 
@@ -352,7 +351,9 @@ struct Workshop
 			const i64 big_dim = small_dim * base_dim;
 
 
-			cout << "Recursion = " << i << endl;
+			const chrono::duration<double> total_time = Clock::now() - total_start;
+			cout << "Recursion " << i << ".  Total time = " << total_time.count() << " s)" << endl;
+
 			// Iterate over previous keys and generate bigger versions
 			for (auto& [pre_room_key, pre_room] : rooms[pre_l])
 			{
@@ -361,7 +362,7 @@ struct Workshop
 
 				rooms[cur_l][pre_room_key].room_length = big_dim;
 
-				if (pre_room_key == "T" && i == 1)
+				if (i > 0 && pre_room_key != "T")
 				{
 				//	debug_on = true;
 					static int breakhere = 0;
@@ -371,7 +372,8 @@ struct Workshop
 				{
 				//debug_on = false;
 				}
-				set<Route> routes;
+				static set<Route> routes;
+				routes.clear();
 				// Walk entry points
 				for (int64_t y = 0; y < small_dim; y++)
 				{
@@ -380,7 +382,7 @@ struct Workshop
 				}
 
 				// Walk entry points
-				for (int64_t y = 0; y < small_dim; y++)
+			/*	for (int64_t y = 0; y < small_dim; y++)
 				{
 					const Vec2 small_start_pos(small_dim - 1, y);
 					search_map(small_start_pos, pre_room_key, pre_l, routes, i + 1);
@@ -396,7 +398,7 @@ struct Workshop
 				{
 					const Vec2 small_start_pos(x, small_dim - 1);
 					search_map(small_start_pos, pre_room_key, pre_l, routes, i + 1);
-				}
+				}*/
 
 				if (pre_room_key[0] == 'T')
 				{
