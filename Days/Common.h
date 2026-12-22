@@ -137,7 +137,7 @@ typedef Vec2 v2;
 
 std::ostream& operator<<(std::ostream& s, const Vec2& p)
 {
-	s << "[" << p.x << ", " << p.y << "]";
+	s << "(" << p.x << ", " << p.y << ")";
 	return s;
 }
 

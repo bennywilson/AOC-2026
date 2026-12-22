@@ -37,7 +37,6 @@ struct Route
 	}
 };
 
-
 struct Room
 {
 	string name;
@@ -130,7 +129,6 @@ struct Room
 #endif
 	}
 
-
 	void print_room(const bool recursive, const bool mundane)
 	{
 		if (recursive)
@@ -185,13 +183,12 @@ struct Workshop
 
 	void search_map(const Vec2& small_start_pos, const string base_key, const i64 small_level, set<Route>& routes, const bool reset)
 	{
+		bool debug_on = true;
 #define SEARCH_LOG(x) { if (debug_on) cout << tab << x << endl; }
 
 		string tab;
 
 		const string small_key = get_room_at_level(base_key, small_level, small_start_pos);
-		bool debug_on = false;
-
 
 		SEARCH_LOG("*** Seach map.  Small Key == " << small_key << ".  Small start pos = " << small_start_pos << "****");
 		if (rooms[small_level][small_key].routes.size() == 0)
@@ -229,14 +226,6 @@ struct Workshop
 			SEARCH_LOG("[] Pushing " << s);
 		}
 
-		/*
-		
-			[ 0, 12]
-			[ 5, 12]
-			[10, 12]
-			[12, 15]
-		* */
-	//	cout << "BFS Search starting from [" << start.x << ", " << start.y << "]. ========================== \n";
 		for (const auto start : starts)
 		{
 			int num_reached = 0;
@@ -244,22 +233,13 @@ struct Workshop
 			queue<pair<Vec2, int64_t>> q;
 			q.push({start, 0});
 			v.insert(start);
-			if (start.x == 12 && start.y == 0)
-			{
-				static int breakhere = 0;
-				breakhere++;
-				debug_on = true;
-			}
+
 			while (!q.empty())
 			{
 				auto [p, d] = q.front();
 				q.pop();
 
-	#ifdef SEARCH_DUMP
-				tab.clear();
-				for (int i = 0; i < d / small_dim; i++) tab += " ";
-	#endif
-				SEARCH_LOG("Now at " << p << "Small room = " << get_room_at_level(base_key, small_level, p/small_dim));
+				SEARCH_LOG("Now at " << p << ". Small room = ***[" << get_room_at_level(base_key, small_level, p/small_dim) << "]***");
 				tab += "   ";
 
 				if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
@@ -285,12 +265,7 @@ struct Workshop
 					r.dist = d - 1;
 					routes.insert(r);
 					num_reached++;
-					if (start.x == 0 && start.y == 1)
-					{
-						static int breakhere = 0;
-						breakhere++;
 
-					}
 					SEARCH_LOG("+++++++++++++ Route found from " << start << " to " << p << " dist = " << r.dist);
 					continue;
 				}
@@ -303,31 +278,18 @@ struct Workshop
 				}
 				for (const auto& r : rooms[small_level][key].routes)
 				{
-					if (small_level == 1)
-					{
-						static int breakhere = 0;
-						breakhere++;
-					}
-					const v2 corner = p - p % small_dim;
+					const v2 big_start_corner = p - p % small_dim;
+					const v2 small_route_start = r.start + big_start_corner;
+					const v2 small_route_end = r.end + big_start_corner;
 
-					const v2 r_start = r.start + corner;
-					const v2 r_end = r.end + corner;
+					SEARCH_LOG("Route from " << small_route_start << " to " << small_route_end);
 
-					SEARCH_LOG("Route from " << r_start << " to " << r_end);
-					v2 final_pos;
-
-
-					if (p != r_start && p != r_end)
+					if (p != small_route_start && p != small_route_end)
 					{
 						continue;
 					}
-					final_pos = r_end;
-					if (final_pos.x == 19 && final_pos.y == 7)
-					{
-												const string thang = get_room_at_level(base_key, small_level, p/ small_dim);
-						static int breakhere = 0;
-						breakhere++;
-					}
+
+					v2 final_pos = (p == small_route_start)?(small_route_end):(small_route_start);
 					if (!v.contains(final_pos))
 					{
 						v.insert(final_pos);
@@ -354,57 +316,8 @@ struct Workshop
 						}
 						v.insert(final_pos);
 
-						SEARCH_LOG("-> Going to " << final_pos << " ummm " << final_pos % base_dim);
-
-						if (final_pos.x == 14 && final_pos.y == 17)
-						{
-							static int breakhere = 0;
-							breakhere++;
-						}
+						SEARCH_LOG("-> Going to " << final_pos);
 						q.push({final_pos, d + r.dist + 1});
-					}
-
-					final_pos = r_start;
-					if (final_pos.x == 14 && final_pos.y == 17)
-					{
-						static int breakhere = 0;
-						breakhere++;
-					}
-					if (!v.contains(final_pos))
-					{
-						v.insert(final_pos);
-						v2 local_pos = final_pos % base_dim;
-						if (local_pos.x == 0)
-						{
-							final_pos -= v2(1, 0);
-						}
-						else if (local_pos.x == base_dim - 1)
-						{
-							final_pos += v2(1, 0);
-						}
-						else if (local_pos.y == 0)
-						{
-							final_pos -= v2(0, 1);
-						}
-						else if (local_pos.y == base_dim - 1)
-						{
-							final_pos += v2(0, 1);
-						}
-						else
-						{
-							assert(false);
-						}
-						v.insert(final_pos);
-
-						SEARCH_LOG("-> Going to " << final_pos << " ummm " << final_pos % base_dim);
-
-
-						if (final_pos.x == 14 && final_pos.y == 17)
-						{
-							static int breakhere = 0;
-							breakhere++;
-						}
-						q.push({ final_pos, d + r.dist + 1 });
 					}
 				}
 			}
@@ -480,15 +393,7 @@ struct Workshop
 		cout << "Done!" << endl;
 	}
 };
-/*
-[12, 0]
-[15, 2]
-[17, 5]
-[20, 7]
-[22, 10]
-[25, 12]
 
-*/
 static void day_12_2()
 {
 	cout << "Day 12 - 2" << endl;
@@ -561,6 +466,5 @@ static void day_12_1()
 		cout << endl;
 	}
 #endif
-	//build_level(0, workshop);
 }
 
