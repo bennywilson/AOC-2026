@@ -1,7 +1,7 @@
 // AOC-2026.cpp : This file contains the 'main' function. Program execution begins and ends there.
 //
 
-#include "Days/Day1.h"
+/*#include "Days/Day1.h"
 #include "Days/Day2.h"
 #include "Days/Day3.h"
 #include "Days/Day4.h"
@@ -11,7 +11,7 @@
 #include "Days/Day8.h"
 #include "Days/Day9.h"
 #include "Days/Day10.h"
-#include "Days/Day11.h"
+#include "Days/Day11.h"*/
 #include "Days/Day12.h"
 #include "Days/eigen_tests.h"
 

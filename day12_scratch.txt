@@ -141,7 +141,7 @@ ttt29
 	##.####.####.####.####.##
 2	##.####.####.####.####.##
 	##..###..###..##..####..#
-	..#....#..*.#....#....#..
+	1.#.2..#..*.#....#....#..
 	#...##...##..####..##...#
 	##.####.####.####.####.##
 3	##.####.####*####.####.##
@@ -429,3 +429,125 @@ Printing room 2 =============
 ##..#
 ##.##
 
+*** Seach map.  Small Key == T.  Small start pos = (0, 2)****
+[] Pushing (0, 12)
+Now at (0, 12). Small room = ***[T]***
+   Route from (0, 12) to (2, 14)
+   -> Going to (2, 15)
+   Route from (2, 10) to (4, 12)
+   Now at (2, 15). Small room = ***[t]***
+      Route from (0, 17) to (2, 19)
+      Route from (2, 15) to (4, 17)
+      -> Going to (5, 17)
+      Now at (5, 17). Small room = ***[t]***
+*** Seach map.  Small Key == t.  Small start pos = (0, 3)****
+[] Pushing (0, 17)
+Now at (0, 17). Small room = ***[t]***
+   Route from (0, 17) to (2, 19)
+   -> Going to (2, 20)
+   Route from (2, 15) to (4, 17)
+   Now at (2, 20). Small room = ***[9]***
+
+*** Seach map.  Small Key == T.  Small start pos = (0, 2)****
+[] Pushing (0, 12)
+Now at (0, 12). Small room = ***[T]***
+   Route from (0, 12) to (2, 10)
+   -> Going to (2, 9)
+   Route from (0, 12) to (2, 14)
+   -> Going to (2, 15)
+   Route from (0, 12) to (4, 12)
+   -> Going to (5, 12)
+   Route from (2, 10) to (2, 14)
+   Route from (2, 10) to (4, 12)
+   Route from (2, 14) to (4, 12)
+   Now at (2, 9). Small room = ***[2]***
+      Route from (0, 7) to (2, 5)
+      Route from (2, 9) to (4, 7)
+      -> Going to (5, 7)
+      Now at (2, 15). Small room = ***[t]***
+         Route from (0, 17) to (2, 19)
+         Route from (2, 15) to (4, 17)
+         -> Going to (5, 17)
+         Now at (5, 12). Small room = ***[T]***
+            Route from (5, 12) to (7, 10)
+            -> Going to (7, 9)
+            Route from (5, 12) to (7, 14)
+            -> Going to (7, 15)
+            Route from (5, 12) to (9, 12)
+            -> Going to (10, 12)
+            Route from (7, 10) to (7, 14)
+            Route from (7, 10) to (9, 12)
+            Route from (7, 14) to (9, 12)
+            Now at (5, 7). Small room = ***[9]***
+               No routes
+               Now at (5, 17). Small room = ***[t]***
+                  Route from (5, 17) to (7, 19)
+                  -> Going to (7, 20)
+                  Route from (7, 15) to (9, 17)
+                  Now at (7, 9). Small room = ***[9]***
+                     No routes
+                     Now at (7, 15). Small room = ***[t]***
+                        Route from (5, 17) to (7, 19)
+                        Route from (7, 15) to (9, 17)
+                        -> Going to (10, 17)
+                        Now at (10, 12). Small room = ***[t]***
+                           Route from (10, 12) to (12, 14)
+                           -> Going to (12, 15)
+                           Route from (12, 10) to (14, 12)
+                           Now at (7, 20). Small room = ***[9]***
+                              No routes
+                              Now at (10, 17). Small room = ***[t]***
+                                 Route from (10, 17) to (12, 19)
+                                 -> Going to (12, 20)
+                                 Route from (12, 15) to (14, 17)
+                                 Now at (12, 15). Small room = ***[t]***
+                                    Route from (10, 17) to (12, 19)
+                                    Route from (12, 15) to (14, 17)
+                                    -> Going to (15, 17)
+                                    Now at (12, 20). Small room = ***[t]***
+                                       Route from (10, 22) to (12, 24)
+                                       Route from (12, 20) to (14, 22)
+                                       -> Going to (15, 22)
+                                       Now at (15, 17). Small room = ***[2]***
+                                          Route from (15, 17) to (17, 15)
+                                          -> Going to (17, 14)
+                                          Route from (17, 19) to (19, 17)
+                                          Now at (15, 22). Small room = ***[9]***
+                                             No routes
+                                             Now at (17, 14). Small room = ***[2]***
+                                                Route from (15, 12) to (17, 10)
+                                                Route from (17, 14) to (19, 12)
+                                                -> Going to (20, 12)
+                                                Now at (20, 12). Small room = ***[T]***
+                                                   Route from (20, 12) to (22, 10)
+                                                   -> Going to (22, 9)
+                                                   Route from (20, 12) to (22, 14)
+                                                   -> Going to (22, 15)
+                                                   Route from (20, 12) to (24, 12)
+                                                   -> Going to (25, 12)
+                                                   Route from (22, 10) to (22, 14)
+                                                   Route from (22, 10) to (24, 12)
+                                                   Route from (22, 14) to (24, 12)
+                                                   Now at (22, 9). Small room = ***[t]***
+                                                      Route from (20, 7) to (22, 9)
+                                                      -> Going to (19, 7)
+                                                      Route from (22, 5) to (24, 7)
+                                                      Now at (22, 15). Small room = ***[9]***
+                                                         No routes
+                                                         Now at (25, 12). Small room = ***[T]***
+                                                            +++++++++++++ Route found from (0, 12) to (24, 12) dist = 40
+                                                            Now at (19, 7). Small room = ***[9]***
+                                                               No routes
+
+
+
+Level 0.  Longest T route = 8
+Level 1.  Longest T route = 40
+Level 2.  Longest T route = 222
+Level 3.  Longest T route = 1168
+Level 4.  Longest T route = 6006
+Level 5.  Longest T route = 30520
+Level 6.  Longest T route = 154062
+Level 7.  Longest T route = 774688
+Level 8.  Longest T route = 3886566
+Level 9.  Longest T route = 19472200
