@@ -203,7 +203,7 @@ struct Workshop
 		const i64 small_dim = rooms[small_level]["T"].room_length;
 		const i64 base_dim = rooms[0]["T"].room_length;
 		const i64 big_dim = pow_i64(base_dim, big_level); //* base_dim;
-		const i64 maze_dim = big_dim * base_dim;
+		const i64 big_expanded_dim = big_dim * base_dim;
 
 		const auto& small_room = rooms[0][small_key];
 
@@ -215,11 +215,11 @@ struct Workshop
 			const v2 route_start = cornerish + r.start;
 			const v2 route_end = cornerish + r.end;
 
-			if (route_start.x == 0 || route_start.x == maze_dim -1 || route_start.y == 0 || route_start.y == maze_dim - 1)
+			if (route_start.x == 0 || route_start.x == big_expanded_dim - 1 || route_start.y == 0 || route_start.y == big_expanded_dim - 1)
 			{
 				starts.insert(route_start);
 			}
-			else if (route_end.x == 0 || route_end.x == maze_dim - 1 || route_end.y == 0 || route_end.y == maze_dim - 1)
+			else if (route_end.x == 0 || route_end.x == big_expanded_dim - 1 || route_end.y == 0 || route_end.y == big_expanded_dim - 1)
 			{
 				starts.insert(route_end);
 			}
@@ -375,9 +375,8 @@ struct Workshop
 				static set<Route> routes;
 				routes.clear();
 				// Walk entry points
-				for (int64_t y = 0; y < small_dim; y += 2)
+				for (const Vec2& small_start_pos : { Vec2(0, small_dim / 2), Vec2(small_dim / 2, 0), Vec2(small_dim - 1, small_dim / 2), Vec2(small_dim / 2, small_dim - 1) })
 				{
-					const Vec2 small_start_pos(0, y);
 					search_map(small_start_pos, pre_room_key, pre_l, routes, i + 1);
 				}
 
