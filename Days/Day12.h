@@ -154,7 +154,7 @@ struct Room
 constexpr int64_t Num_Recursions = 10;
 struct Workshop
 {
-	unordered_map<string, Room> rooms[Num_Recursions];
+	unordered_map<string, Room> rooms[Num_Recursions + 1];
 
 	int64_t l0_room_size()
 	{
@@ -205,7 +205,7 @@ struct Workshop
 		const i64 big_dim = pow_i64(base_dim, big_level); //* base_dim;
 		const i64 maze_dim = big_dim * base_dim;
 
-		const auto& small_room = rooms[small_level][small_key];
+		const auto& small_room = rooms[0][small_key];
 
 		static set<v2> starts;
 		starts.clear();
@@ -250,7 +250,7 @@ struct Workshop
 
 				//tab += "   ";
 
-				if (p.x < 0 || p.x >= big_dim || p.y < 0 || p.y >= big_dim)
+				if (p.x >= big_dim)
 				{
 //					assert(p.x >= -1 && p.x <= big_dim && p.y >= -1 && p.y <= big_dim);
 					if (p.x < 0)
@@ -279,8 +279,8 @@ struct Workshop
 				}
 			
 				// T 0 5
-				const string key = get_room_at_level(base_key, small_level, p/ base_dim);
-				if (rooms[small_level][key].routes.size() == 0)
+				const string key = get_room_at_level(base_key, big_level, p / base_dim);
+				if (rooms[0][key].routes.size() == 0)
 				{
 					SEARCH_LOG("No routes");
 					continue;
@@ -375,7 +375,7 @@ struct Workshop
 				static set<Route> routes;
 				routes.clear();
 				// Walk entry points
-				for (int64_t y = 0; y < small_dim; y++)
+				for (int64_t y = 0; y < small_dim; y += 2)
 				{
 					const Vec2 small_start_pos(0, y);
 					search_map(small_start_pos, pre_room_key, pre_l, routes, i + 1);
